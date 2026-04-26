@@ -113,6 +113,10 @@ function isValidScreen(screenId) {
   return appScreens.includes(screenId);
 }
 
+function getRelativeCandidates(path) {
+  return unique([path, `./${path}`]);
+}
+
 function getSafePreferences(preferences) {
   return {
     theme: preferences?.theme === "ocean" ? "ocean" : "sunrise",
@@ -282,6 +286,108 @@ function getStepStatus(levelId, stepId) {
 function setSelectedLevel(levelId) {
   state.selectedLevelId = levelId;
   state.selectedStepId = getPreferredStepId(levelId);
+}
+
+function normalizeProfilePayload(payload = {}) {
+  const answers = Array.isArray(payload.answers) ? payload.answers.map(Number) : [];
+
+  return {
+    studentName: String(payload.studentName || "Student").trim() || "Student",
+    ageGroup: payload.ageGroup || "14-16",
+    country: String(payload.country || "Mexico").trim() || "Mexico",
+    learningGoal: payload.learningGoal || "school-success",
+    answers
+  };
+}
+
+function calculateCorrectCountLocally(answers) {
+  return state.bootstrap.placementQuizQuestions.reduce((count, question, index) => {
+    return count + (answers[index] === question.correctOption ? 1 : 0);
+  }, 0);
+}
+
+function getPlacementBandLocally(score) {
+  return (
+    state.bootstrap.placementBands.find((band) => score >= band.minScore && score <= band.maxScore) ??
+    state.bootstrap.placementBands[0]
+  );
+}
+
+function createProgressFromPlacementLocally(placement) {
+  const orderedLevels = getVisibleLevels();
+  const currentLevel =
+    orderedLevels.find((level) => level.id === placement.startingLevelId) ?? orderedLevels[0] ?? null;
+
+  return {
+    currentLevelId: currentLevel ? currentLevel.id : null,
+    unlockedIds: currentLevel ? [currentLevel.id] : [],
+    completedIds: [],
+    creditedIds: placement.autoCreditedLevelIds ?? [],
+    visibleLevelIds: orderedLevels.map((level) => level.id)
+  };
+}
+
+function calculatePlacementLocally(payload = {}) {
+  const profile = normalizeProfilePayload(payload);
+  const answers = profile.answers.slice(0, state.bootstrap.placementQuizQuestions.length);
+
+  if (answers.length !== state.bootstrap.placementQuizQuestions.length) {
+    throw new Error(`Expected ${state.bootstrap.placementQuizQuestions.length} placement answers.`);
+  }
+
+  const correctCount = calculateCorrectCountLocally(answers);
+  const placementBand = getPlacementBandLocally(correctCount);
+  const startingLevelId = getVisibleLevels()[0]?.id ?? "level-1";
+  const placement = {
+    profile,
+    placementBandId: placementBand.id,
+    stageLabel: placementBand.label,
+    correctCount,
+    totalQuestions: state.bootstrap.placementQuizQuestions.length,
+    startingLevelId,
+    autoCreditedLevelIds: [],
+    notes: [
+      `Placement profile: ${placementBand.label}.`,
+      "You begin in Level 1 and unlock the next levels one by one.",
+      placementBand.summary,
+      "Quizzes and tests never show hints."
+    ]
+  };
+
+  return {
+    profile,
+    placement,
+    progress: createProgressFromPlacementLocally(placement)
+  };
+}
+
+async function fetchJsonFromCandidates(candidates) {
+  let lastError = null;
+
+  for (const candidate of candidates) {
+    try {
+      const response = await fetch(candidate, {
+        cache: "no-store"
+      });
+
+      if (!response.ok) {
+        throw new Error(`Request failed for ${candidate}: ${response.status}`);
+      }
+
+      return await response.json();
+    } catch (error) {
+      lastError = error;
+    }
+  }
+
+  throw lastError || new Error("Unable to load JSON data.");
+}
+
+async function loadBootstrapPayload() {
+  return await fetchJsonFromCandidates([
+    ...getRelativeCandidates("bootstrap.json"),
+    ...getRelativeCandidates("api/bootstrap")
+  ]);
 }
 
 function focusCurrentPath() {
@@ -1386,19 +1492,23 @@ function renderLevelFocus() {
 }
 
 async function applyPlacement(payload) {
-  const response = await fetch("/api/placement", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify(payload)
-  });
+  try {
+    const response = await fetch("api/placement", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload)
+    });
 
-  if (!response.ok) {
-    throw new Error("Placement request failed");
+    if (!response.ok) {
+      throw new Error("Placement request failed");
+    }
+
+    return await response.json();
+  } catch {
+    return calculatePlacementLocally(payload);
   }
-
-  return await response.json();
 }
 
 async function submitPlacement() {
@@ -1576,16 +1686,9 @@ function renderAll() {
 
 async function init() {
   if (window.location.protocol === "file:") {
-    window.location.replace("http://127.0.0.1:3000");
-    return;
-  }
-
-  if (
-    window.location.protocol.startsWith("http") &&
-    window.location.port &&
-    window.location.port !== "3000"
-  ) {
-    window.location.replace(`http://${window.location.hostname}:3000`);
+    renderStatus(
+      "Open this app through the local server or the GitHub Pages link instead of opening the HTML file directly."
+    );
     return;
   }
 
@@ -1602,15 +1705,10 @@ async function init() {
   });
 
   try {
-    const response = await fetch("/api/bootstrap");
-    if (!response.ok) {
-      throw new Error("Bootstrap request failed");
-    }
-
-    state.bootstrap = await response.json();
+    state.bootstrap = await loadBootstrapPayload();
   } catch {
     renderStatus(
-      "This app needs the local server. Open the folder in VS Code and run <strong>Launch Ruta English</strong>."
+      "This app needs either the local server or the generated static files. Run <strong>npm run build:pages</strong> for a static build, or launch the local server."
     );
     return;
   }

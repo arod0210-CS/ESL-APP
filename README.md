@@ -30,6 +30,37 @@ This workspace does not currently expose `node` on `PATH`, so use the bundled ru
 
 Then open [http://localhost:3000](http://localhost:3000).
 
+## Live website
+
+This project is now set up for GitHub Pages deployment from the repository:
+
+- Expected live URL: [https://arod0210-cs.github.io/ESL-APP/](https://arod0210-cs.github.io/ESL-APP/)
+
+If the Pages site does not appear right away after pushing:
+
+1. Open the repo on GitHub.
+2. Go to `Settings` -> `Pages`.
+3. Make sure the build source is `GitHub Actions`.
+4. Wait for the `Deploy GitHub Pages` workflow to finish.
+
+To refresh the static Pages files locally, run:
+
+```powershell
+npm run build:pages
+```
+
+## Phone preview
+
+If the server is running and your phone is on the same Wi-Fi network, open:
+
+- [http://192.168.1.213:3000](http://192.168.1.213:3000)
+
+Quick notes:
+
+- Keep this computer awake while you demo the app.
+- Start the app first with `npm run dev` or `F5` in VS Code.
+- If your local IP changes later, update this link to match the new Wi-Fi IPv4 address from `ipconfig`.
+
 ## Open in VS Code
 
 The folder is now organized so you can open it directly in VS Code and run the app without manually pasting the Node path every time.

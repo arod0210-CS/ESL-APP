@@ -1,0 +1,1224 @@
+{
+  "app": {
+    "name": "Ruta English",
+    "preparedOn": "April 26, 2026",
+    "goal": "Mobile-first ESL app prototype for Spanish-speaking learners with quiz-based placement."
+  },
+  "researchSummary": [
+    {
+      "id": "population",
+      "title": "Spanish-Speaking Learner Base",
+      "summary": "Spanish is the most commonly reported home language among U.S. English learners, so the first version focuses on Spanish-speaking students while keeping the learning environment English-first.",
+      "sourceIds": [
+        "nces-el-data"
+      ]
+    },
+    {
+      "id": "grade-bands",
+      "title": "Separate 6-8 and 9-12 Paths",
+      "summary": "WIDA separates middle and high school grade clusters, so the app keeps two different academic language pathways instead of one generic sequence.",
+      "sourceIds": [
+        "wida-eld-framework",
+        "wida-can-do"
+      ]
+    },
+    {
+      "id": "placement",
+      "title": "Placement Needs Multiple Signals",
+      "summary": "Official newcomer guidance points to screener data, home-language survey results, prior schooling, home-language literacy, content knowledge, and interrupted formal education as important intake signals.",
+      "sourceIds": [
+        "wida-screener",
+        "ies-secondary-toolkit"
+      ]
+    },
+    {
+      "id": "instruction",
+      "title": "Rigorous Content, Not Simplified Schooling",
+      "summary": "High-quality newcomer programs keep grade-level content and literacy at the center while integrating language development, family support, and coherent pathways across grades.",
+      "sourceIds": [
+        "doe-newcomer-toolkit",
+        "wida-secondary-newcomers"
+      ]
+    },
+    {
+      "id": "high-school",
+      "title": "High School Requires Credit Planning",
+      "summary": "Secondary newcomer guidance adds credit review, graduation planning, and postsecondary pathway support in grades 9-12, so the app includes a teacher/admin credit-aware layer for high school.",
+      "sourceIds": [
+        "ies-secondary-toolkit"
+      ]
+    }
+  ],
+  "researchSources": [
+    {
+      "id": "wida-eld-framework",
+      "title": "WIDA ELD Standards Framework",
+      "url": "https://wida.wisc.edu/teach/standards/eld",
+      "whyItMatters": "Defines six proficiency levels and grade-cluster expectations."
+    },
+    {
+      "id": "wida-can-do",
+      "title": "WIDA Can Do Descriptors",
+      "url": "https://wida.wisc.edu/teach/can-do/descriptors",
+      "whyItMatters": "Shows what students can do by grade band and language level."
+    },
+    {
+      "id": "wida-screener",
+      "title": "WIDA Screener",
+      "url": "https://wida.wisc.edu/assess/screener",
+      "whyItMatters": "Supports intake with listening, speaking, reading, and writing scores."
+    },
+    {
+      "id": "wida-secondary-newcomers",
+      "title": "WIDA: Content, Language, and Literacy Learning for Secondary Newcomers",
+      "url": "https://wida.wisc.edu/resources/content-language-and-literacy-learning-secondary-newcomers",
+      "whyItMatters": "Supports grade-level content instruction for secondary newcomers."
+    },
+    {
+      "id": "doe-newcomer-toolkit",
+      "title": "U.S. Department of Education: Newcomer Toolkit",
+      "url": "https://www.ed.gov/teaching-and-administration/supporting-students/newcomer-toolkit",
+      "whyItMatters": "Outlines high-quality newcomer practices and schoolwide supports."
+    },
+    {
+      "id": "ies-secondary-toolkit",
+      "title": "IES Secondary Newcomer Toolkit",
+      "url": "https://ies.ed.gov/use-work/resource-library/resource/training-material/welcoming-registering-and-supporting-newcomer-students-toolkit-educators-immigrant-and-refugee",
+      "whyItMatters": "Adds intake, credit, placement, and graduation planning guidance for grades 6-12."
+    },
+    {
+      "id": "nces-el-data",
+      "title": "NCES: English Learners in Public Schools",
+      "url": "https://nces.ed.gov/programs/coe/indicator/cgf?cid=com-btb-sky-dis-us-blg-na-1023-200-na-na-na",
+      "whyItMatters": "Shows Spanish is the dominant home language among EL students nationally."
+    }
+  ],
+  "intakeDataFields": [
+    "studentName",
+    "ageGroup",
+    "country",
+    "learningGoal",
+    "placementQuizAnswers"
+  ],
+  "policySummary": {
+    "lessonHints": "Minimal micro-hints only. Hints may guide attention to a pattern but must not reveal the answer.",
+    "quizHints": "Disabled.",
+    "testHints": "Disabled.",
+    "spanishSupport": "Spanish is used only for onboarding context, family clarity, and strategic accessibility. Lessons and assessments stay English-first."
+  },
+  "assessmentPolicy": {
+    "lessonHints": "minimal",
+    "quizHints": "none",
+    "testHints": "none",
+    "masteryThresholds": {
+      "lessonPractice": 0.8,
+      "quiz": 0.85,
+      "test": 0.9
+    }
+  },
+  "teacherFeatures": [
+    {
+      "id": "placement-profile",
+      "title": "Placement Profile",
+      "description": "Use the 25-question quiz result to shape lesson pace and support without skipping locked levels."
+    },
+    {
+      "id": "progress-notes",
+      "title": "Progress Notes",
+      "description": "Track what the learner can already do before Level 2 unlocks."
+    },
+    {
+      "id": "family-share",
+      "title": "Family Share",
+      "description": "Explain placement and progress clearly for Spanish-speaking families without revealing test help."
+    }
+  ],
+  "placementBands": [
+    {
+      "id": "starter",
+      "label": "Starter",
+      "minScore": 0,
+      "maxScore": 7,
+      "summary": "You need strong basics first, so Level 1 will focus on core words, simple sentences, and confidence."
+    },
+    {
+      "id": "growing",
+      "label": "Growing",
+      "minScore": 8,
+      "maxScore": 14,
+      "summary": "You already know some English, so Level 1 will move a little faster and use more short reading and speaking practice."
+    },
+    {
+      "id": "moving-up",
+      "label": "Moving Up",
+      "minScore": 15,
+      "maxScore": 20,
+      "summary": "You have a solid base, so Level 1 will emphasize clearer explanations, stronger writing, and independent responses."
+    },
+    {
+      "id": "strong-start",
+      "label": "Strong Start",
+      "minScore": 21,
+      "maxScore": 25,
+      "summary": "You are starting with good English control, but the app still begins at Level 1 so each level unlocks in order."
+    }
+  ],
+  "placementQuizQuestions": [
+    {
+      "id": "q1",
+      "prompt": "Choose the correct sentence.",
+      "options": [
+        "I am Maria.",
+        "I is Maria.",
+        "I are Maria.",
+        "I be Maria."
+      ],
+      "correctOption": 0,
+      "skill": "grammar"
+    },
+    {
+      "id": "q2",
+      "prompt": "What does 'book' mean?",
+      "options": [
+        "Libro",
+        "Mesa",
+        "Puerta",
+        "Ventana"
+      ],
+      "correctOption": 0,
+      "skill": "vocabulary"
+    },
+    {
+      "id": "q3",
+      "prompt": "Choose the correct answer: 'She ___ my friend.'",
+      "options": [
+        "am",
+        "is",
+        "are",
+        "be"
+      ],
+      "correctOption": 1,
+      "skill": "grammar"
+    },
+    {
+      "id": "q4",
+      "prompt": "What is the opposite of 'big'?",
+      "options": [
+        "Fast",
+        "Small",
+        "Tall",
+        "Late"
+      ],
+      "correctOption": 1,
+      "skill": "vocabulary"
+    },
+    {
+      "id": "q5",
+      "prompt": "Complete the sentence: 'I go to school ___ Monday.'",
+      "options": [
+        "at",
+        "in",
+        "on",
+        "for"
+      ],
+      "correctOption": 2,
+      "skill": "grammar"
+    },
+    {
+      "id": "q6",
+      "prompt": "Choose the correct question.",
+      "options": [
+        "Where you live?",
+        "Where do you live?",
+        "Where lives you?",
+        "Where are live you?"
+      ],
+      "correctOption": 1,
+      "skill": "grammar"
+    },
+    {
+      "id": "q7",
+      "prompt": "What does 'teacher' mean?",
+      "options": [
+        "Estudiante",
+        "Maestro",
+        "Hermano",
+        "Vecino"
+      ],
+      "correctOption": 1,
+      "skill": "vocabulary"
+    },
+    {
+      "id": "q8",
+      "prompt": "Choose the best answer: 'I have two ___.'",
+      "options": [
+        "brother",
+        "brothers",
+        "brotheres",
+        "brothes"
+      ],
+      "correctOption": 1,
+      "skill": "grammar"
+    },
+    {
+      "id": "q9",
+      "prompt": "Read the sentence: 'The boy is eating lunch.' What is the boy doing?",
+      "options": [
+        "Sleeping",
+        "Eating",
+        "Running",
+        "Reading"
+      ],
+      "correctOption": 1,
+      "skill": "reading"
+    },
+    {
+      "id": "q10",
+      "prompt": "Choose the correct word: 'I can ___ English a little.'",
+      "options": [
+        "speak",
+        "speaks",
+        "speaking",
+        "spoke"
+      ],
+      "correctOption": 0,
+      "skill": "grammar"
+    },
+    {
+      "id": "q11",
+      "prompt": "What does 'yesterday' mean?",
+      "options": [
+        "Hoy",
+        "Ayer",
+        "Mañana",
+        "Después"
+      ],
+      "correctOption": 1,
+      "skill": "vocabulary"
+    },
+    {
+      "id": "q12",
+      "prompt": "Choose the best answer: 'There ___ a pencil on the desk.'",
+      "options": [
+        "are",
+        "am",
+        "is",
+        "be"
+      ],
+      "correctOption": 2,
+      "skill": "grammar"
+    },
+    {
+      "id": "q13",
+      "prompt": "Which sentence is correct?",
+      "options": [
+        "He don't like math.",
+        "He doesn't like math.",
+        "He not like math.",
+        "He isn't like math."
+      ],
+      "correctOption": 1,
+      "skill": "grammar"
+    },
+    {
+      "id": "q14",
+      "prompt": "What does 'library' mean?",
+      "options": [
+        "Biblioteca",
+        "Cafetería",
+        "Cancha",
+        "Oficina"
+      ],
+      "correctOption": 0,
+      "skill": "vocabulary"
+    },
+    {
+      "id": "q15",
+      "prompt": "Read the sentence: 'Ana studied because she had a test.' Why did Ana study?",
+      "options": [
+        "She was tired.",
+        "She had a test.",
+        "She was late.",
+        "She was hungry."
+      ],
+      "correctOption": 1,
+      "skill": "reading"
+    },
+    {
+      "id": "q16",
+      "prompt": "Choose the correct answer: 'My parents ___ at work now.'",
+      "options": [
+        "is",
+        "am",
+        "are",
+        "be"
+      ],
+      "correctOption": 2,
+      "skill": "grammar"
+    },
+    {
+      "id": "q17",
+      "prompt": "What is the best response to 'How are you?'",
+      "options": [
+        "Blue.",
+        "Tomorrow.",
+        "I am fine, thank you.",
+        "At school."
+      ],
+      "correctOption": 2,
+      "skill": "conversation"
+    },
+    {
+      "id": "q18",
+      "prompt": "Choose the correct sentence.",
+      "options": [
+        "She can sings well.",
+        "She can sing well.",
+        "She cans sing well.",
+        "She singing well can."
+      ],
+      "correctOption": 1,
+      "skill": "grammar"
+    },
+    {
+      "id": "q19",
+      "prompt": "What does 'between' mean?",
+      "options": [
+        "Encima de",
+        "Debajo de",
+        "Entre",
+        "Detrás de"
+      ],
+      "correctOption": 2,
+      "skill": "vocabulary"
+    },
+    {
+      "id": "q20",
+      "prompt": "Choose the correct answer: 'If it rains, we will stay ___ home.'",
+      "options": [
+        "at",
+        "on",
+        "for",
+        "to"
+      ],
+      "correctOption": 0,
+      "skill": "grammar"
+    },
+    {
+      "id": "q21",
+      "prompt": "Read the sentence: 'The science class starts at 9:15.' When does science start?",
+      "options": [
+        "8:15",
+        "9:15",
+        "9:50",
+        "10:15"
+      ],
+      "correctOption": 1,
+      "skill": "reading"
+    },
+    {
+      "id": "q22",
+      "prompt": "Which word best completes the sentence? 'I was tired, ___ I finished my homework.'",
+      "options": [
+        "but",
+        "because",
+        "or",
+        "if"
+      ],
+      "correctOption": 0,
+      "skill": "grammar"
+    },
+    {
+      "id": "q23",
+      "prompt": "What does 'careful' mean?",
+      "options": [
+        "Ruidoso",
+        "Lento",
+        "Cuidadoso",
+        "Cansado"
+      ],
+      "correctOption": 2,
+      "skill": "vocabulary"
+    },
+    {
+      "id": "q24",
+      "prompt": "Choose the sentence with the best grammar.",
+      "options": [
+        "Yesterday I go to the store.",
+        "Yesterday I went to the store.",
+        "Yesterday I goed to the store.",
+        "Yesterday I going to the store."
+      ],
+      "correctOption": 1,
+      "skill": "grammar"
+    },
+    {
+      "id": "q25",
+      "prompt": "Read the sentence: 'Luis wants to improve his English so he can study nursing.' Why does Luis want better English?",
+      "options": [
+        "To buy a car",
+        "To travel tomorrow",
+        "To study nursing",
+        "To play soccer"
+      ],
+      "correctOption": 2,
+      "skill": "reading"
+    }
+  ],
+  "curriculum": {
+    "levels": [
+      {
+        "id": "level-1",
+        "order": 1,
+        "title": "Level 1",
+        "subtitle": "Foundations",
+        "focus": "start understanding everyday English, classroom words, and short sentence patterns",
+        "masteryTarget": "understand key directions, answer simple questions, and build short complete sentences",
+        "theme": "everyday English and confidence",
+        "prerequisiteLevelId": null,
+        "nextLevelId": "level-2",
+        "skillTargets": [
+          "Listening and speaking around school life",
+          "Reading around family",
+          "Writing around daily routines",
+          "Vocabulary and grammar in context"
+        ],
+        "lessons": [
+          {
+            "id": "level-1-lesson-1",
+            "title": "Speak the Pattern: School Life",
+            "hintPolicy": "minimal",
+            "objectives": [
+              "Use English aloud before writing or testing.",
+              "Practice a useful sentence pattern for a familiar situation."
+            ],
+            "activities": [
+              {
+                "prompt": "Listen and repeat one useful sentence pattern about school life.",
+                "microHint": "Notice how the sentence starts before you change the last word."
+              },
+              {
+                "prompt": "Answer one short question about school life in your own English words.",
+                "microHint": "Use a complete short sentence, not only one word."
+              }
+            ],
+            "languageUse": "Discuss"
+          },
+          {
+            "id": "level-1-lesson-2",
+            "title": "Read and Notice: Family",
+            "hintPolicy": "minimal",
+            "objectives": [
+              "Read a short text and find the main idea.",
+              "Notice words and patterns that make meaning clearer."
+            ],
+            "activities": [
+              {
+                "prompt": "Read a short family passage and highlight the main idea.",
+                "microHint": "Look for the sentence that the details keep returning to."
+              },
+              {
+                "prompt": "Sort vocabulary from the passage into meaning groups before speaking about it.",
+                "microHint": "Group words by what they describe, do, or compare."
+              }
+            ],
+            "languageUse": "Explain"
+          },
+          {
+            "id": "level-1-lesson-3",
+            "title": "Write Your Own Answer: Daily Routines",
+            "hintPolicy": "minimal",
+            "objectives": [
+              "Write an English answer that fits the current level.",
+              "Use clear meaning before perfect grammar."
+            ],
+            "activities": [
+              {
+                "prompt": "Write a short response explaining one idea from daily routines.",
+                "microHint": "Use one connector such as because, so, or for example."
+              },
+              {
+                "prompt": "Read your response aloud and revise one sentence for clarity.",
+                "microHint": "Check whether every sentence points back to the main idea."
+              }
+            ],
+            "languageUse": "Recount"
+          }
+        ],
+        "assessments": {
+          "quiz": {
+            "id": "level-1-quiz",
+            "type": "quiz",
+            "title": "Level 1 Checkpoint Quiz",
+            "hintPolicy": "none",
+            "rules": [
+              "No hints are shown.",
+              "No answer elimination prompts are shown.",
+              "Students answer independently."
+            ],
+            "items": [
+              {
+                "prompt": "Read a short school life text and choose the best answer.",
+                "skill": "reading"
+              },
+              {
+                "prompt": "Write one accurate sentence using this level's target words.",
+                "skill": "writing"
+              },
+              {
+                "prompt": "Listen and respond in English without support.",
+                "skill": "listening/speaking"
+              }
+            ]
+          },
+          "test": {
+            "id": "level-1-test",
+            "type": "test",
+            "title": "Level 1 Independent Test",
+            "hintPolicy": "none",
+            "rules": [
+              "No hints are shown.",
+              "No answer elimination prompts are shown.",
+              "Students answer independently."
+            ],
+            "items": [
+              {
+                "prompt": "Read a longer family passage and explain the key idea in English.",
+                "skill": "reading"
+              },
+              {
+                "prompt": "Write an organized response using the language expected for Level 1.",
+                "skill": "writing"
+              },
+              {
+                "prompt": "Explain your thinking orally in English using complete ideas and content vocabulary.",
+                "skill": "speaking"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "level-2",
+        "order": 2,
+        "title": "Level 2",
+        "subtitle": "Everyday Communication",
+        "focus": "speak more clearly about familiar topics and read short texts with less support",
+        "masteryTarget": "hold short conversations, describe ideas, and write connected sentences",
+        "theme": "communication and fluency",
+        "prerequisiteLevelId": "level-1",
+        "nextLevelId": "level-3",
+        "skillTargets": [
+          "Listening and speaking around friends",
+          "Reading around classes",
+          "Writing around plans",
+          "Vocabulary and grammar in context"
+        ],
+        "lessons": [
+          {
+            "id": "level-2-lesson-1",
+            "title": "Speak the Pattern: Friends",
+            "hintPolicy": "minimal",
+            "objectives": [
+              "Use English aloud before writing or testing.",
+              "Practice a useful sentence pattern for a familiar situation."
+            ],
+            "activities": [
+              {
+                "prompt": "Listen and repeat one useful sentence pattern about friends.",
+                "microHint": "Notice how the sentence starts before you change the last word."
+              },
+              {
+                "prompt": "Answer one short question about friends in your own English words.",
+                "microHint": "Use a complete short sentence, not only one word."
+              }
+            ],
+            "languageUse": "Discuss"
+          },
+          {
+            "id": "level-2-lesson-2",
+            "title": "Read and Notice: Classes",
+            "hintPolicy": "minimal",
+            "objectives": [
+              "Read a short text and find the main idea.",
+              "Notice words and patterns that make meaning clearer."
+            ],
+            "activities": [
+              {
+                "prompt": "Read a short classes passage and highlight the main idea.",
+                "microHint": "Look for the sentence that the details keep returning to."
+              },
+              {
+                "prompt": "Sort vocabulary from the passage into meaning groups before speaking about it.",
+                "microHint": "Group words by what they describe, do, or compare."
+              }
+            ],
+            "languageUse": "Explain"
+          },
+          {
+            "id": "level-2-lesson-3",
+            "title": "Write Your Own Answer: Plans",
+            "hintPolicy": "minimal",
+            "objectives": [
+              "Write an English answer that fits the current level.",
+              "Use clear meaning before perfect grammar."
+            ],
+            "activities": [
+              {
+                "prompt": "Write a short response explaining one idea from plans.",
+                "microHint": "Use one connector such as because, so, or for example."
+              },
+              {
+                "prompt": "Read your response aloud and revise one sentence for clarity.",
+                "microHint": "Check whether every sentence points back to the main idea."
+              }
+            ],
+            "languageUse": "Recount"
+          }
+        ],
+        "assessments": {
+          "quiz": {
+            "id": "level-2-quiz",
+            "type": "quiz",
+            "title": "Level 2 Checkpoint Quiz",
+            "hintPolicy": "none",
+            "rules": [
+              "No hints are shown.",
+              "No answer elimination prompts are shown.",
+              "Students answer independently."
+            ],
+            "items": [
+              {
+                "prompt": "Read a short friends text and choose the best answer.",
+                "skill": "reading"
+              },
+              {
+                "prompt": "Write one accurate sentence using this level's target words.",
+                "skill": "writing"
+              },
+              {
+                "prompt": "Listen and respond in English without support.",
+                "skill": "listening/speaking"
+              }
+            ]
+          },
+          "test": {
+            "id": "level-2-test",
+            "type": "test",
+            "title": "Level 2 Independent Test",
+            "hintPolicy": "none",
+            "rules": [
+              "No hints are shown.",
+              "No answer elimination prompts are shown.",
+              "Students answer independently."
+            ],
+            "items": [
+              {
+                "prompt": "Read a longer classes passage and explain the key idea in English.",
+                "skill": "reading"
+              },
+              {
+                "prompt": "Write an organized response using the language expected for Level 2.",
+                "skill": "writing"
+              },
+              {
+                "prompt": "Explain your thinking orally in English using complete ideas and content vocabulary.",
+                "skill": "speaking"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "level-3",
+        "order": 3,
+        "title": "Level 3",
+        "subtitle": "Academic Growth",
+        "focus": "move from daily English into stronger reading, explanation, and classroom writing",
+        "masteryTarget": "explain steps, compare ideas, and respond to short academic texts",
+        "theme": "reading and explanation",
+        "prerequisiteLevelId": "level-2",
+        "nextLevelId": "level-4",
+        "skillTargets": [
+          "Listening and speaking around science",
+          "Reading around history",
+          "Writing around reading",
+          "Vocabulary and grammar in context"
+        ],
+        "lessons": [
+          {
+            "id": "level-3-lesson-1",
+            "title": "Speak the Pattern: Science",
+            "hintPolicy": "minimal",
+            "objectives": [
+              "Use English aloud before writing or testing.",
+              "Practice a useful sentence pattern for a familiar situation."
+            ],
+            "activities": [
+              {
+                "prompt": "Listen and repeat one useful sentence pattern about science.",
+                "microHint": "Notice how the sentence starts before you change the last word."
+              },
+              {
+                "prompt": "Answer one short question about science in your own English words.",
+                "microHint": "Use a complete short sentence, not only one word."
+              }
+            ],
+            "languageUse": "Discuss"
+          },
+          {
+            "id": "level-3-lesson-2",
+            "title": "Read and Notice: History",
+            "hintPolicy": "minimal",
+            "objectives": [
+              "Read a short text and find the main idea.",
+              "Notice words and patterns that make meaning clearer."
+            ],
+            "activities": [
+              {
+                "prompt": "Read a short history passage and highlight the main idea.",
+                "microHint": "Look for the sentence that the details keep returning to."
+              },
+              {
+                "prompt": "Sort vocabulary from the passage into meaning groups before speaking about it.",
+                "microHint": "Group words by what they describe, do, or compare."
+              }
+            ],
+            "languageUse": "Explain"
+          },
+          {
+            "id": "level-3-lesson-3",
+            "title": "Write Your Own Answer: Reading",
+            "hintPolicy": "minimal",
+            "objectives": [
+              "Write an English answer that fits the current level.",
+              "Use clear meaning before perfect grammar."
+            ],
+            "activities": [
+              {
+                "prompt": "Write a short response explaining one idea from reading.",
+                "microHint": "Use one connector such as because, so, or for example."
+              },
+              {
+                "prompt": "Read your response aloud and revise one sentence for clarity.",
+                "microHint": "Check whether every sentence points back to the main idea."
+              }
+            ],
+            "languageUse": "Recount"
+          }
+        ],
+        "assessments": {
+          "quiz": {
+            "id": "level-3-quiz",
+            "type": "quiz",
+            "title": "Level 3 Checkpoint Quiz",
+            "hintPolicy": "none",
+            "rules": [
+              "No hints are shown.",
+              "No answer elimination prompts are shown.",
+              "Students answer independently."
+            ],
+            "items": [
+              {
+                "prompt": "Read a short science text and choose the best answer.",
+                "skill": "reading"
+              },
+              {
+                "prompt": "Write one accurate sentence using this level's target words.",
+                "skill": "writing"
+              },
+              {
+                "prompt": "Listen and respond in English without support.",
+                "skill": "listening/speaking"
+              }
+            ]
+          },
+          "test": {
+            "id": "level-3-test",
+            "type": "test",
+            "title": "Level 3 Independent Test",
+            "hintPolicy": "none",
+            "rules": [
+              "No hints are shown.",
+              "No answer elimination prompts are shown.",
+              "Students answer independently."
+            ],
+            "items": [
+              {
+                "prompt": "Read a longer history passage and explain the key idea in English.",
+                "skill": "reading"
+              },
+              {
+                "prompt": "Write an organized response using the language expected for Level 3.",
+                "skill": "writing"
+              },
+              {
+                "prompt": "Explain your thinking orally in English using complete ideas and content vocabulary.",
+                "skill": "speaking"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "level-4",
+        "order": 4,
+        "title": "Level 4",
+        "subtitle": "Confidence and Control",
+        "focus": "use English more independently in speaking, writing, and content learning",
+        "masteryTarget": "support answers with details, speak in longer phrases, and organize writing",
+        "theme": "independent performance",
+        "prerequisiteLevelId": "level-3",
+        "nextLevelId": "level-5",
+        "skillTargets": [
+          "Listening and speaking around projects",
+          "Reading around discussion",
+          "Writing around evidence",
+          "Vocabulary and grammar in context"
+        ],
+        "lessons": [
+          {
+            "id": "level-4-lesson-1",
+            "title": "Speak the Pattern: Projects",
+            "hintPolicy": "minimal",
+            "objectives": [
+              "Use English aloud before writing or testing.",
+              "Practice a useful sentence pattern for a familiar situation."
+            ],
+            "activities": [
+              {
+                "prompt": "Listen and repeat one useful sentence pattern about projects.",
+                "microHint": "Notice how the sentence starts before you change the last word."
+              },
+              {
+                "prompt": "Answer one short question about projects in your own English words.",
+                "microHint": "Use a complete short sentence, not only one word."
+              }
+            ],
+            "languageUse": "Discuss"
+          },
+          {
+            "id": "level-4-lesson-2",
+            "title": "Read and Notice: Discussion",
+            "hintPolicy": "minimal",
+            "objectives": [
+              "Read a short text and find the main idea.",
+              "Notice words and patterns that make meaning clearer."
+            ],
+            "activities": [
+              {
+                "prompt": "Read a short discussion passage and highlight the main idea.",
+                "microHint": "Look for the sentence that the details keep returning to."
+              },
+              {
+                "prompt": "Sort vocabulary from the passage into meaning groups before speaking about it.",
+                "microHint": "Group words by what they describe, do, or compare."
+              }
+            ],
+            "languageUse": "Explain"
+          },
+          {
+            "id": "level-4-lesson-3",
+            "title": "Write Your Own Answer: Evidence",
+            "hintPolicy": "minimal",
+            "objectives": [
+              "Write an English answer that fits the current level.",
+              "Use clear meaning before perfect grammar."
+            ],
+            "activities": [
+              {
+                "prompt": "Write a short response explaining one idea from evidence.",
+                "microHint": "Use one connector such as because, so, or for example."
+              },
+              {
+                "prompt": "Read your response aloud and revise one sentence for clarity.",
+                "microHint": "Check whether every sentence points back to the main idea."
+              }
+            ],
+            "languageUse": "Recount"
+          }
+        ],
+        "assessments": {
+          "quiz": {
+            "id": "level-4-quiz",
+            "type": "quiz",
+            "title": "Level 4 Checkpoint Quiz",
+            "hintPolicy": "none",
+            "rules": [
+              "No hints are shown.",
+              "No answer elimination prompts are shown.",
+              "Students answer independently."
+            ],
+            "items": [
+              {
+                "prompt": "Read a short projects text and choose the best answer.",
+                "skill": "reading"
+              },
+              {
+                "prompt": "Write one accurate sentence using this level's target words.",
+                "skill": "writing"
+              },
+              {
+                "prompt": "Listen and respond in English without support.",
+                "skill": "listening/speaking"
+              }
+            ]
+          },
+          "test": {
+            "id": "level-4-test",
+            "type": "test",
+            "title": "Level 4 Independent Test",
+            "hintPolicy": "none",
+            "rules": [
+              "No hints are shown.",
+              "No answer elimination prompts are shown.",
+              "Students answer independently."
+            ],
+            "items": [
+              {
+                "prompt": "Read a longer discussion passage and explain the key idea in English.",
+                "skill": "reading"
+              },
+              {
+                "prompt": "Write an organized response using the language expected for Level 4.",
+                "skill": "writing"
+              },
+              {
+                "prompt": "Explain your thinking orally in English using complete ideas and content vocabulary.",
+                "skill": "speaking"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "level-5",
+        "order": 5,
+        "title": "Level 5",
+        "subtitle": "Independent English",
+        "focus": "prepare for lighter support through stronger academic language and self-expression",
+        "masteryTarget": "read, speak, and write with clear control across more complex tasks",
+        "theme": "advanced communication",
+        "prerequisiteLevelId": "level-4",
+        "nextLevelId": null,
+        "skillTargets": [
+          "Listening and speaking around analysis",
+          "Reading around argument",
+          "Writing around future goals",
+          "Vocabulary and grammar in context"
+        ],
+        "lessons": [
+          {
+            "id": "level-5-lesson-1",
+            "title": "Speak the Pattern: Analysis",
+            "hintPolicy": "minimal",
+            "objectives": [
+              "Use English aloud before writing or testing.",
+              "Practice a useful sentence pattern for a familiar situation."
+            ],
+            "activities": [
+              {
+                "prompt": "Listen and repeat one useful sentence pattern about analysis.",
+                "microHint": "Notice how the sentence starts before you change the last word."
+              },
+              {
+                "prompt": "Answer one short question about analysis in your own English words.",
+                "microHint": "Use a complete short sentence, not only one word."
+              }
+            ],
+            "languageUse": "Discuss"
+          },
+          {
+            "id": "level-5-lesson-2",
+            "title": "Read and Notice: Argument",
+            "hintPolicy": "minimal",
+            "objectives": [
+              "Read a short text and find the main idea.",
+              "Notice words and patterns that make meaning clearer."
+            ],
+            "activities": [
+              {
+                "prompt": "Read a short argument passage and highlight the main idea.",
+                "microHint": "Look for the sentence that the details keep returning to."
+              },
+              {
+                "prompt": "Sort vocabulary from the passage into meaning groups before speaking about it.",
+                "microHint": "Group words by what they describe, do, or compare."
+              }
+            ],
+            "languageUse": "Explain"
+          },
+          {
+            "id": "level-5-lesson-3",
+            "title": "Write Your Own Answer: Future Goals",
+            "hintPolicy": "minimal",
+            "objectives": [
+              "Write an English answer that fits the current level.",
+              "Use clear meaning before perfect grammar."
+            ],
+            "activities": [
+              {
+                "prompt": "Write a short response explaining one idea from future goals.",
+                "microHint": "Use one connector such as because, so, or for example."
+              },
+              {
+                "prompt": "Read your response aloud and revise one sentence for clarity.",
+                "microHint": "Check whether every sentence points back to the main idea."
+              }
+            ],
+            "languageUse": "Recount"
+          }
+        ],
+        "assessments": {
+          "quiz": {
+            "id": "level-5-quiz",
+            "type": "quiz",
+            "title": "Level 5 Checkpoint Quiz",
+            "hintPolicy": "none",
+            "rules": [
+              "No hints are shown.",
+              "No answer elimination prompts are shown.",
+              "Students answer independently."
+            ],
+            "items": [
+              {
+                "prompt": "Read a short analysis text and choose the best answer.",
+                "skill": "reading"
+              },
+              {
+                "prompt": "Write one accurate sentence using this level's target words.",
+                "skill": "writing"
+              },
+              {
+                "prompt": "Listen and respond in English without support.",
+                "skill": "listening/speaking"
+              }
+            ]
+          },
+          "test": {
+            "id": "level-5-test",
+            "type": "test",
+            "title": "Level 5 Independent Test",
+            "hintPolicy": "none",
+            "rules": [
+              "No hints are shown.",
+              "No answer elimination prompts are shown.",
+              "Students answer independently."
+            ],
+            "items": [
+              {
+                "prompt": "Read a longer argument passage and explain the key idea in English.",
+                "skill": "reading"
+              },
+              {
+                "prompt": "Write an organized response using the language expected for Level 5.",
+                "skill": "writing"
+              },
+              {
+                "prompt": "Explain your thinking orally in English using complete ideas and content vocabulary.",
+                "skill": "speaking"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "demoStudent": {
+    "profile": {
+      "studentName": "Marisol",
+      "ageGroup": "14-16",
+      "country": "Mexico",
+      "learningGoal": "school-success",
+      "answers": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        2,
+        1,
+        0,
+        1,
+        2,
+        2,
+        1,
+        2,
+        0,
+        1,
+        0,
+        2,
+        1,
+        2
+      ]
+    },
+    "placement": {
+      "profile": {
+        "studentName": "Marisol",
+        "ageGroup": "14-16",
+        "country": "Mexico",
+        "learningGoal": "school-success",
+        "answers": [
+          0,
+          0,
+          1,
+          1,
+          2,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          2,
+          1,
+          0,
+          1,
+          2,
+          2,
+          1,
+          2,
+          0,
+          1,
+          0,
+          2,
+          1,
+          2
+        ]
+      },
+      "placementBandId": "strong-start",
+      "stageLabel": "Strong Start",
+      "correctCount": 25,
+      "totalQuestions": 25,
+      "startingLevelId": "level-1",
+      "autoCreditedLevelIds": [],
+      "notes": [
+        "Placement profile: Strong Start.",
+        "You begin in Level 1 and unlock the next levels one by one.",
+        "You are starting with good English control, but the app still begins at Level 1 so each level unlocks in order.",
+        "Quizzes and tests never show hints."
+      ]
+    },
+    "progress": {
+      "currentLevelId": "level-1",
+      "unlockedIds": [
+        "level-1"
+      ],
+      "completedIds": [],
+      "creditedIds": [],
+      "visibleLevelIds": [
+        "level-1",
+        "level-2",
+        "level-3",
+        "level-4",
+        "level-5"
+      ]
+    }
+  }
+}

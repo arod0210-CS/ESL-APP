@@ -4,7 +4,7 @@ import { dirname, extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { assessmentPolicy, buildCurriculum, buildDemoProfile, teacherFeatures } from "./data/curriculum.js";
-import { placementQuizQuestions } from "./data/placement-quiz.js";
+import { placementBands, placementQuizQuestions } from "./data/placement-quiz.js";
 import { intakeDataFields, policySummary, researchSources, researchSummary } from "./data/research.js";
 import { buildDemoPlacement, calculatePlacement } from "./services/placement-service.js";
 import { createProgressFromPlacement } from "./services/progression-service.js";
@@ -89,6 +89,7 @@ function buildBootstrapPayload() {
     policySummary,
     assessmentPolicy,
     teacherFeatures,
+    placementBands,
     placementQuizQuestions,
     curriculum,
     demoStudent: {
