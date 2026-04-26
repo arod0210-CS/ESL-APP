@@ -1,0 +1,10 @@
+{
+  "name": "ruta-english-esl-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "powershell -ExecutionPolicy Bypass -File scripts/start-ruta-english.ps1",
+    "start": "node src/server.js"
+  }
+}

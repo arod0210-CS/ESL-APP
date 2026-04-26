@@ -1,0 +1,6 @@
+{
+  "debug.javascript.autoAttachFilter": "smart",
+  "files.exclude": {
+    "**/.DS_Store": true
+  }
+}
