@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ruta English</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body data-theme="sunrise" data-night="false" data-edit-mode="false">
+    <div class="ambient ambient-left"></div>
+    <div class="ambient ambient-right"></div>
+
+    <main class="device-wrap">
+      <section class="phone-shell" aria-label="Ruta English app preview">
+        <div class="phone-notch"></div>
+
+        <div id="phone-screen" class="phone-screen">
+          <div id="status-banner" class="status-banner hidden"></div>
+
+          <header class="top-bar">
+            <div class="top-copy">
+              <p id="screen-kicker" class="micro-label">Dashboard</p>
+              <h1 id="screen-title">Your English app</h1>
+              <p id="screen-note" class="screen-note">One clear step at a time.</p>
+            </div>
+            <button id="reset-demo-button" class="icon-button" type="button">Reset</button>
+          </header>
+
+          <section id="screen-home" class="app-screen">
+            <section id="hero-card" class="hero-card"></section>
+
+            <div class="screen-grid home-grid">
+              <article class="module-card">
+                <div class="section-heading">
+                  <div>
+                    <p class="micro-label">Quick summary</p>
+                    <h2>Today at a glance</h2>
+                  </div>
+                </div>
+                <div id="home-summary" class="summary-grid"></div>
+              </article>
+
+              <article class="module-card">
+                <div class="section-heading">
+                  <div>
+                    <p class="micro-label">Today focus</p>
+                    <h2>Next best step</h2>
+                  </div>
+                </div>
+                <div id="today-focus-card"></div>
+              </article>
+            </div>
+
+            <div class="screen-grid home-grid">
+              <article class="module-card">
+                <div class="section-heading">
+                  <div>
+                    <p class="micro-label">Daily quote</p>
+                    <h2>Keep going</h2>
+                  </div>
+                </div>
+                <div id="daily-quote-card"></div>
+              </article>
+
+              <article class="module-card action-card">
+                <div class="section-heading">
+                  <div>
+                    <p class="micro-label">Main action</p>
+                    <h2>Open the right screen</h2>
+                  </div>
+                </div>
+                <div id="home-action-panel"></div>
+              </article>
+            </div>
+          </section>
+
+          <section id="screen-placement" class="app-screen">
+            <div class="screen-grid placement-grid">
+              <section class="module-card">
+                <div class="section-heading">
+                  <div>
+                    <p class="micro-label">Step 1</p>
+                    <h2>About you</h2>
+                  </div>
+                </div>
+
+                <form id="placement-form" class="app-form">
+                  <label class="field">
+                    <span>Name</span>
+                    <input type="text" name="studentName" value="Marisol" required />
+                  </label>
+
+                  <div class="field-row">
+                    <label class="field">
+                      <span>Age group</span>
+                      <select name="ageGroup">
+                        <option value="11-13">11-13</option>
+                        <option value="14-16" selected>14-16</option>
+                        <option value="17-18">17-18</option>
+                      </select>
+                    </label>
+
+                    <label class="field">
+                      <span>Country</span>
+                      <input type="text" name="country" value="Mexico" required />
+                    </label>
+                  </div>
+
+                  <label class="field">
+                    <span>Main goal</span>
+                    <select name="learningGoal">
+                      <option value="school-success" selected>Do well in school</option>
+                      <option value="daily-conversation">Speak more in daily life</option>
+                      <option value="reading-writing">Improve reading and writing</option>
+                      <option value="confidence">Feel more confident in English</option>
+                    </select>
+                  </label>
+
+                  <button id="profile-submit-button" class="primary-button" type="button">
+                    Save info and unlock quiz
+                  </button>
+                </form>
+              </section>
+
+              <section class="module-card">
+                <div class="section-heading">
+                  <div>
+                    <p class="micro-label">Step 2</p>
+                    <h2>Placement quiz</h2>
+                  </div>
+                  <span id="quiz-counter" class="mode-pill"></span>
+                </div>
+                <div id="quiz-panel"></div>
+              </section>
+            </div>
+          </section>
+
+          <section id="screen-learn" class="app-screen">
+            <div class="screen-grid learn-grid">
+              <section class="module-card">
+                <div class="section-heading">
+                  <div>
+                    <p class="micro-label">Levels</p>
+                    <h2>Unlock path</h2>
+                  </div>
+                  <button id="complete-level-button" class="secondary-button" type="button">
+                    Complete level
+                  </button>
+                </div>
+                <div id="levels-list" class="levels-list"></div>
+              </section>
+
+              <section class="module-card">
+                <div class="section-heading">
+                  <div>
+                    <p class="micro-label">Current level</p>
+                    <h2>Focus</h2>
+                  </div>
+                </div>
+                <div id="level-focus"></div>
+              </section>
+            </div>
+          </section>
+
+          <section id="screen-progress" class="app-screen">
+            <div class="screen-grid progress-grid">
+              <section class="module-card">
+                <div class="section-heading">
+                  <div>
+                    <p class="micro-label">Stats</p>
+                    <h2>Progress snapshot</h2>
+                  </div>
+                </div>
+                <div id="progress-hud" class="progress-hud"></div>
+              </section>
+
+              <section class="module-card">
+                <div class="section-heading">
+                  <div>
+                    <p class="micro-label">Quests</p>
+                    <h2>Small wins</h2>
+                  </div>
+                </div>
+                <div id="quest-panel" class="quest-panel"></div>
+              </section>
+            </div>
+
+            <section class="module-card">
+              <div class="section-heading">
+                <div>
+                  <p class="micro-label">Insights</p>
+                  <h2>How you are growing</h2>
+                </div>
+              </div>
+              <div id="stats-panel"></div>
+            </section>
+          </section>
+
+          <section id="screen-profile" class="app-screen">
+            <div id="profile-panel"></div>
+          </section>
+        </div>
+
+        <nav class="tab-bar" aria-label="App sections">
+          <button class="tab-link" data-screen-target="home" type="button">Home</button>
+          <button class="tab-link" data-screen-target="placement" type="button">Placement</button>
+          <button class="tab-link" data-screen-target="learn" type="button">Learn</button>
+          <button class="tab-link" data-screen-target="progress" type="button">Progress</button>
+          <button class="tab-link" data-screen-target="profile" type="button">Profile</button>
+        </nav>
+      </section>
+    </main>
+
+    <script src="app.js" type="module"></script>
+  </body>
+</html>

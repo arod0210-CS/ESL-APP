@@ -13,6 +13,7 @@ const scriptsDir = dirname(currentFilePath);
 const projectRoot = join(scriptsDir, "..");
 const publicDir = join(projectRoot, "public");
 const distDir = join(projectRoot, "dist");
+const rootDeployFiles = ["index.html", "app.js", "styles.css", "bootstrap.json", "404.html", ".nojekyll"];
 
 function buildBootstrapPayload() {
   const curriculum = buildCurriculum();
@@ -52,6 +53,23 @@ async function writeSupportFiles(targetDir) {
   await writeFile(join(targetDir, ".nojekyll"), "", "utf-8");
 }
 
+async function writeRootDeployFiles() {
+  const indexPath = join(publicDir, "index.html");
+  const appPath = join(publicDir, "app.js");
+  const stylesPath = join(publicDir, "styles.css");
+  const bootstrapPayload = `${JSON.stringify(buildBootstrapPayload(), null, 2)}\n`;
+  const indexContent = await readFile(indexPath, "utf-8");
+  const appContent = await readFile(appPath, "utf-8");
+  const stylesContent = await readFile(stylesPath, "utf-8");
+
+  await writeFile(join(projectRoot, "index.html"), indexContent, "utf-8");
+  await writeFile(join(projectRoot, "app.js"), appContent, "utf-8");
+  await writeFile(join(projectRoot, "styles.css"), stylesContent, "utf-8");
+  await writeFile(join(projectRoot, "bootstrap.json"), bootstrapPayload, "utf-8");
+  await writeFile(join(projectRoot, "404.html"), indexContent, "utf-8");
+  await writeFile(join(projectRoot, ".nojekyll"), "", "utf-8");
+}
+
 async function build() {
   await rm(distDir, { recursive: true, force: true });
   await mkdir(distDir, { recursive: true });
@@ -62,8 +80,9 @@ async function build() {
 
   await writeSupportFiles(publicDir);
   await writeSupportFiles(distDir);
+  await writeRootDeployFiles();
 
-  console.log("Static GitHub Pages files are ready in public/ and dist/.");
+  console.log("Static GitHub Pages files are ready in public/, dist/, and the repo root.");
 }
 
 build().catch((error) => {
