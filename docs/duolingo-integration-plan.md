@@ -12,155 +12,141 @@
 
 ## Current App Structure
 
-This project is a lightweight vanilla app with a local Node server.
+This app is intentionally lightweight and beginner-friendly.
 
 - Frontend shell:
   - `public/index.html`
   - `public/styles.css`
   - `public/app.js`
-- Backend/API:
+- Local/static backend:
   - `src/server.js`
-- Data and app logic:
+- Data and progression logic:
   - `src/data/*.js`
   - `src/services/*.js`
+- Static GitHub Pages mirrors:
+  - repo-root `index.html`, `app.js`, `styles.css`, `bootstrap.json`, `404.html`
 
-This is a much simpler stack than the Duolingo clone. That is a good thing for this project because it keeps the app beginner-friendly and easier to run in VS Code.
+This is not a Next.js app and should stay that way unless there is a strong reason to change it.
 
-## Useful Source Features
+## Duolingo Clone Structure
 
-### 1. Lesson path nodes
+The source repo is a much heavier product stack:
+
+- Next.js app router
+- React + TypeScript
+- Tailwind and Radix UI
+- Clerk auth
+- Drizzle ORM
+- PostgreSQL/Neon
+- Stripe/shop flows
+- Zustand and server actions
+
+Those pieces are useful as design references, but they are not a clean fit for this ESL app right now.
+
+## Best-Fit Features
+
+### 1. Gamified progress rail
+
+- Source files:
+  - `components/user-progress.tsx`
+  - `app/lesson/header.tsx`
+- What it does:
+  - Gives fast visual feedback on points, progress, and current status.
+- Why it helps:
+  - It makes the Learn screen feel more like a real app without changing data flow.
+- Files to change:
+  - `public/index.html`
+  - `public/styles.css`
+  - `public/app.js`
+- Risk:
+  - Low
+
+### 2. Lesson path node emphasis
 
 - Source files:
   - `app/(main)/learn/lesson-button.tsx`
   - `app/(main)/learn/unit.tsx`
 - What it does:
-  - Builds a staggered lesson roadmap with clear current, completed, and locked states.
+  - Uses staggered nodes, a visible `Start` state, and progress emphasis on the current path item.
 - Why it helps:
-  - This is the strongest fit for our level-based ESL path.
-- Fit:
-  - High
-- Risk:
-  - Medium
-- Notes:
-  - We already adapted this idea in our current roadmap and mini-path.
-
-### 2. Quiz footer state machine
-
-- Source files:
-  - `app/lesson/quiz.tsx`
-  - `app/lesson/footer.tsx`
-  - `app/lesson/header.tsx`
-- What it does:
-  - Uses a focused lesson screen with `Check`, `Next`, and `Retry` states.
-- Why it helps:
-  - It makes quizzes feel like an app flow instead of a regular form.
-- Fit:
-  - High
-- Risk:
-  - Medium
-- Notes:
-  - We already use the main button-state idea in placement.
-
-### 3. Progress strip
-
-- Source file:
-  - `components/user-progress.tsx`
-- What it does:
-  - Shows quick-glance learning stats at the top of the experience.
-- Why it helps:
-  - Our app currently needs a more game-like status area without adding complexity.
-- Fit:
-  - High
-- Risk:
-  - Low
-- Recommended files to change:
-  - `public/index.html`
+  - This matches the level-by-level ESL flow already in the app.
+- Files to change:
   - `public/styles.css`
   - `public/app.js`
+- Risk:
+  - Low to Medium
 
-### 4. Quest cards
+### 3. Quest cards
 
 - Source file:
   - `components/quests.tsx`
 - What it does:
-  - Turns progress into small, visible goals with progress bars.
+  - Breaks progress into smaller visible goals.
 - Why it helps:
-  - This is a clean way to guide users through profile, placement, and Level 1.
-- Fit:
-  - High
+  - It supports the profile -> placement -> Level 1 flow clearly.
+- Files to change:
+  - `public/app.js`
+  - `public/styles.css`
 - Risk:
   - Low
-- Recommended files to change:
-  - `public/index.html`
-  - `public/styles.css`
-  - `public/app.js`
-
-### 5. Sidebar or drawer navigation
-
-- Source files:
-  - `components/sidebar.tsx`
-  - `components/sidebar-item.tsx`
-  - `components/mobile-sidebar.tsx`
-- What it does:
-  - Adds clear section navigation on desktop and mobile.
-- Why it helps:
-  - We may want a cleaner mobile nav later, but our bottom tab bar already covers the basics.
-- Fit:
-  - Medium
-- Risk:
-  - Medium
 - Notes:
-  - Worth revisiting only after the core lesson and quiz flow feels stable.
+  - Already adapted in the current app. No new dependency needed.
 
-### 6. Hearts or lives system
+### 4. Quiz footer state pattern
 
 - Source files:
-  - `components/user-progress.tsx`
   - `app/lesson/quiz.tsx`
-  - `app/lesson/header.tsx`
+  - `app/lesson/footer.tsx`
 - What it does:
-  - Reduces lives on wrong answers and ties them to practice or subscription logic.
+  - Uses `Check`, `Next`, and `Retry` states in a focused lesson flow.
 - Why it helps:
-  - It can increase tension and replay value.
-- Fit:
-  - Medium
+  - It makes question screens feel app-native instead of form-like.
+- Files to change:
+  - `public/app.js`
+  - `public/styles.css`
 - Risk:
-  - High
+  - Medium
 - Notes:
-  - Not recommended right now. It adds rule complexity and could clash with a supportive ESL learning experience.
+  - Partially adapted already in the placement quiz.
 
-## What Does Not Fit Right Now
+## Poor-Fit Features Right Now
 
-These parts of the source repo are not a good match for this app yet:
+These are not recommended for the current project structure:
 
 - Clerk authentication
-- Drizzle ORM and database schema
+- Drizzle ORM
 - PostgreSQL or Neon
-- Stripe or shop logic
+- Stripe/shop logic
 - Admin dashboard
 - Full Next.js route migration
+- Subscription-based hearts logic
 
-These would create a much heavier setup and break the current beginner-friendly project goal.
+They add complexity without solving the immediate UI/learning-flow problem.
 
-## Safe Implementation Order
+## Safe Integration Order
 
-### First: Low risk
+### Phase 1: Lowest risk
 
-1. Add a progress strip inspired by `user-progress.tsx`
-2. Add a quest panel inspired by `quests.tsx`
+1. Add a Duolingo-style Learn rail for route, XP, and path status
+2. Strengthen the current level and step nodes with clearer `Start` emphasis
+3. Keep existing placement, localStorage, and unlock logic untouched
 
-### Second: Medium risk
+### Phase 2: Medium risk
 
-3. Refine the current level path spacing and badges
-4. Move level lessons into a more focused screen-like view
+1. Refine the placement quiz into a more lesson-like full-screen flow
+2. Tighten navigation and desktop support around the Learn and Progress screens
 
-### Third: Higher risk
+### Phase 3: Higher risk
 
-5. Add optional lives or streak rules
-6. Add a slide-out mobile menu
+1. Add optional streak tracking backed by real saved activity dates
+2. Consider a gentle hearts/lives system only if it still fits the supportive ESL tone
 
-## Branch Note
+## Implemented In This Pass
 
-The project folder is not currently a Git repository, so the requested branch
-`feature-duolingo-style-integration` cannot be created until Git is initialized
-for this workspace.
+This pass adapts the lowest-risk feature set:
+
+- a Duolingo-style Learn rail with route, XP, progress, and open-path cards
+- stronger current-node emphasis in the level and mini-step path
+- a more banner-like selected level card inspired by unit presentation in the source repo
+
+No new framework, auth, database, or package dependency was added.

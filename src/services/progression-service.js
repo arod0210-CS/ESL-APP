@@ -1,43 +1,56 @@
-export function createProgressFromPlacement(levels, placement) {
-  const orderedLevels = [...levels].sort((left, right) => left.order - right.order);
-  const currentLevel =
-    orderedLevels.find((level) => level.id === placement.startingLevelId) ?? orderedLevels[0];
+function createLevelState(level, isCredited) {
+  const moduleIds = level.modules.map((module) => module.id);
+  const firstModuleId = level.modules[0]?.id ?? null;
 
   return {
-    currentLevelId: currentLevel ? currentLevel.id : null,
-    unlockedIds: currentLevel ? [currentLevel.id] : [],
-    completedIds: [],
-    creditedIds: placement.autoCreditedLevelIds ?? [],
-    visibleLevelIds: orderedLevels.map((level) => level.id)
+    currentModuleId: isCredited ? null : firstModuleId,
+    unlockedModuleIds: isCredited ? moduleIds : firstModuleId ? [firstModuleId] : [],
+    completedModuleIds: isCredited ? moduleIds : [],
+    quizScores: {},
+    sessionTestScores: {},
+    levelTest: isCredited
+      ? {
+          attempts: 0,
+          score: 100,
+          passed: true
+        }
+      : {
+          attempts: 0,
+          score: null,
+          passed: false
+        }
   };
 }
 
-export function completeLevel(levels, progress, levelId) {
-  if (!progress || !progress.visibleLevelIds.includes(levelId)) {
-    return progress;
-  }
-
-  const orderedVisible = progress.visibleLevelIds
-    .map((visibleId) => levels.find((level) => level.id === visibleId))
-    .filter(Boolean)
-    .sort((left, right) => left.order - right.order);
-
-  const currentIndex = orderedVisible.findIndex((level) => level.id === levelId);
-
-  if (currentIndex === -1) {
-    return progress;
-  }
-
-  const next = orderedVisible[currentIndex + 1] ?? null;
-  const completedIds = Array.from(new Set([...progress.completedIds, levelId]));
-  const unlockedIds = Array.from(
-    new Set(next ? [...progress.unlockedIds, next.id] : progress.unlockedIds)
+export function createProgressFromPlacement(levels, placement) {
+  const orderedLevels = [...levels].sort((left, right) => left.order - right.order);
+  const assignedIndex = Math.max(
+    0,
+    orderedLevels.findIndex((level) => level.id === placement.assignedLevelId)
   );
+  const assignedLevel = orderedLevels[assignedIndex] ?? orderedLevels[0] ?? null;
+  const creditedLevelIds = orderedLevels.slice(0, assignedIndex).map((level) => level.id);
+  const unlockedLevelIds = orderedLevels
+    .filter((level) => level.order <= (assignedLevel?.order ?? 1))
+    .map((level) => level.id);
+
+  const levelStates = {};
+
+  orderedLevels.forEach((level) => {
+    levelStates[level.id] = createLevelState(level, creditedLevelIds.includes(level.id));
+  });
 
   return {
-    ...progress,
-    completedIds,
-    unlockedIds,
-    currentLevelId: next ? next.id : null
+    assignedLevelId: assignedLevel?.id ?? null,
+    currentLevelId: assignedLevel?.id ?? null,
+    unlockedLevelIds,
+    completedLevelIds: [...creditedLevelIds],
+    creditedLevelIds,
+    visibleLevelIds: orderedLevels.map((level) => level.id),
+    levelStates,
+    totalQuizAttempts: 0,
+    totalSessionTests: 0,
+    totalLevelTests: 0,
+    activityDates: []
   };
 }

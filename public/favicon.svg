@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="rutaGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f46d4b" />
+      <stop offset="100%" stop-color="#ffb86d" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="#1f2940" />
+  <circle cx="32" cy="32" r="22" fill="url(#rutaGradient)" />
+  <path d="M23 20h12c7 0 12 4.8 12 11.1 0 5.9-4.5 9.5-10.4 10.2L44 52h-8.8l-6-10H31c5 0 8.2-2 8.2-5.9 0-3.5-2.7-5.8-7-5.8h-4.5V52H23V20z" fill="#fff8f0" />
+</svg>

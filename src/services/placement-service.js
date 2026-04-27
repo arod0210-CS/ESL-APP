@@ -1,14 +1,22 @@
 import { buildDemoProfile } from "../data/curriculum.js";
 import { getPlacementBand, placementQuizQuestions } from "../data/placement-quiz.js";
 
+const defaultProfile = {
+  studentName: "",
+  age: 18,
+  selfReportedLevel: "not-sure",
+  learningGoal: "Improve English for work and daily conversations"
+};
+
 export function normalizeProfile(payload = {}) {
   const answers = Array.isArray(payload.answers) ? payload.answers.map(Number) : [];
+  const parsedAge = Number(payload.age);
 
   return {
-    studentName: String(payload.studentName || "Student").trim() || "Student",
-    ageGroup: payload.ageGroup || "14-16",
-    country: String(payload.country || "Mexico").trim() || "Mexico",
-    learningGoal: payload.learningGoal || "school-success",
+    studentName: String(payload.studentName || defaultProfile.studentName).trim(),
+    age: Number.isFinite(parsedAge) ? Math.max(14, Math.min(100, parsedAge)) : defaultProfile.age,
+    selfReportedLevel: payload.selfReportedLevel || defaultProfile.selfReportedLevel,
+    learningGoal: String(payload.learningGoal || defaultProfile.learningGoal).trim(),
     answers
   };
 }
@@ -19,6 +27,15 @@ function calculateCorrectCount(answers) {
   }, 0);
 }
 
+function buildPlacementNotes(placementBand, selfReportedLevel) {
+  return [
+    `Assigned level: ${placementBand.label}.`,
+    placementBand.summary,
+    `Self-reported level: ${selfReportedLevel === "not-sure" ? "Not sure" : selfReportedLevel}.`,
+    "Quizzes and tests keep hints turned off so progress stays independent."
+  ];
+}
+
 export function calculatePlacement(levels, payload = {}) {
   const profile = normalizeProfile(payload);
   const answers = profile.answers.slice(0, placementQuizQuestions.length);
@@ -27,24 +44,33 @@ export function calculatePlacement(levels, payload = {}) {
     throw new Error(`Expected ${placementQuizQuestions.length} placement answers.`);
   }
 
-  const correctCount = calculateCorrectCount(answers);
-  const placementBand = getPlacementBand(correctCount);
-  const startingLevelId = levels[0]?.id ?? "level-1";
+  const score = calculateCorrectCount(answers);
+  const placementBand = getPlacementBand(score);
+  const assignedLevel = levels.find((level) => level.id === placementBand.id) ?? levels[0];
 
   return {
     profile,
     placementBandId: placementBand.id,
+    assignedLevelId: assignedLevel?.id ?? "beginner",
+    assignedLevelLabel: placementBand.label,
     stageLabel: placementBand.label,
-    correctCount,
+    score,
+    correctCount: score,
     totalQuestions: placementQuizQuestions.length,
-    startingLevelId,
-    autoCreditedLevelIds: [],
-    notes: [
-      `Placement profile: ${placementBand.label}.`,
-      "You begin in Level 1 and unlock the next levels one by one.",
-      placementBand.summary,
-      "Quizzes and tests never show hints."
-    ]
+    percentage: Math.round((score / placementQuizQuestions.length) * 100),
+    autoCreditedLevelIds:
+      assignedLevel?.id === "advanced"
+        ? ["beginner", "intermediate"]
+        : assignedLevel?.id === "intermediate"
+          ? ["beginner"]
+          : [],
+    recommendation:
+      assignedLevel?.id === "beginner"
+        ? "Start with short lessons, practical phrases, and daily repetition."
+        : assignedLevel?.id === "intermediate"
+          ? "Keep building accuracy, longer answers, and practical conversations."
+          : "Focus on precision, professional tone, and advanced reading and speaking tasks.",
+    notes: buildPlacementNotes(placementBand, profile.selfReportedLevel)
   };
 }
 

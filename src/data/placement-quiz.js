@@ -1,215 +1,178 @@
 export const placementQuizQuestions = [
   {
-    id: "q1",
-    prompt: "Choose the correct sentence.",
-    options: ["I am Maria.", "I is Maria.", "I are Maria.", "I be Maria."],
+    id: "p1",
+    skill: "Vocabulary",
+    difficulty: "Starter",
+    prompt: "Choose the best meaning of the word 'receipt'.",
+    options: ["A paper that shows what you bought", "A train ticket", "A school report", "A medicine bottle"],
     correctOption: 0,
-    skill: "grammar"
+    explanation: "A receipt is the paper record you get after you pay for something."
   },
   {
-    id: "q2",
-    prompt: "What does 'book' mean?",
-    options: ["Libro", "Mesa", "Puerta", "Ventana"],
+    id: "p2",
+    skill: "Grammar",
+    difficulty: "Starter",
+    prompt: "Complete the sentence: 'She ___ at the hospital.'",
+    options: ["work", "works", "working", "worked"],
+    correctOption: 1,
+    explanation: "Use works with she in the simple present."
+  },
+  {
+    id: "p3",
+    skill: "Sentence building",
+    difficulty: "Starter",
+    prompt: "Choose the best sentence.",
+    options: ["I need to call my doctor today.", "I need call my doctor today.", "Need to I call my doctor today.", "I needing to call my doctor today."],
     correctOption: 0,
-    skill: "vocabulary"
+    explanation: "Need to + base verb is the correct pattern."
   },
   {
-    id: "q3",
-    prompt: "Choose the correct answer: 'She ___ my friend.'",
-    options: ["am", "is", "are", "be"],
+    id: "p4",
+    skill: "Reading comprehension",
+    difficulty: "Starter",
+    prompt: "Read: 'The class starts at 6:15, so Marta leaves work at 5:30.' Why does Marta leave work at 5:30?",
+    options: ["She wants dinner.", "Her class starts at 6:15.", "She missed the bus.", "She works at school."],
     correctOption: 1,
-    skill: "grammar"
+    explanation: "The sentence says she leaves work because her class starts at 6:15."
   },
   {
-    id: "q4",
-    prompt: "What is the opposite of 'big'?",
-    options: ["Fast", "Small", "Tall", "Late"],
+    id: "p5",
+    skill: "Sentence correction",
+    difficulty: "Starter",
+    prompt: "Correct the sentence: 'They is ready for the meeting.'",
+    options: ["They ready for the meeting.", "They are ready for the meeting.", "They am ready for the meeting.", "They be ready for the meeting."],
     correctOption: 1,
-    skill: "vocabulary"
+    explanation: "Use are with they."
   },
   {
-    id: "q5",
-    prompt: "Complete the sentence: 'I go to school ___ Monday.'",
-    options: ["at", "in", "on", "for"],
-    correctOption: 2,
-    skill: "grammar"
-  },
-  {
-    id: "q6",
-    prompt: "Choose the correct question.",
-    options: ["Where you live?", "Where do you live?", "Where lives you?", "Where are live you?"],
-    correctOption: 1,
-    skill: "grammar"
-  },
-  {
-    id: "q7",
-    prompt: "What does 'teacher' mean?",
-    options: ["Estudiante", "Maestro", "Hermano", "Vecino"],
-    correctOption: 1,
-    skill: "vocabulary"
-  },
-  {
-    id: "q8",
-    prompt: "Choose the best answer: 'I have two ___.'",
-    options: ["brother", "brothers", "brotheres", "brothes"],
-    correctOption: 1,
-    skill: "grammar"
-  },
-  {
-    id: "q9",
-    prompt: "Read the sentence: 'The boy is eating lunch.' What is the boy doing?",
-    options: ["Sleeping", "Eating", "Running", "Reading"],
-    correctOption: 1,
-    skill: "reading"
-  },
-  {
-    id: "q10",
-    prompt: "Choose the correct word: 'I can ___ English a little.'",
-    options: ["speak", "speaks", "speaking", "spoke"],
+    id: "p6",
+    skill: "Vocabulary",
+    difficulty: "Building",
+    prompt: "Which word best completes the sentence? 'Please wait in the ___ until the nurse calls your name.'",
+    options: ["waiting room", "traffic light", "department store", "classmate"],
     correctOption: 0,
-    skill: "grammar"
+    explanation: "A waiting room is the place where patients wait before an appointment."
   },
   {
-    id: "q11",
-    prompt: "What does 'yesterday' mean?",
-    options: ["Hoy", "Ayer", "Mañana", "Después"],
+    id: "p7",
+    skill: "Grammar",
+    difficulty: "Building",
+    prompt: "Choose the best sentence about yesterday.",
+    options: ["I go to the store after work.", "I went to the store after work.", "I gone to the store after work.", "I going to the store after work."],
     correctOption: 1,
-    skill: "vocabulary"
+    explanation: "Went is the correct past form of go."
   },
   {
-    id: "q12",
-    prompt: "Choose the best answer: 'There ___ a pencil on the desk.'",
-    options: ["are", "am", "is", "be"],
-    correctOption: 2,
-    skill: "grammar"
-  },
-  {
-    id: "q13",
-    prompt: "Which sentence is correct?",
-    options: ["He don't like math.", "He doesn't like math.", "He not like math.", "He isn't like math."],
-    correctOption: 1,
-    skill: "grammar"
-  },
-  {
-    id: "q14",
-    prompt: "What does 'library' mean?",
-    options: ["Biblioteca", "Cafetería", "Cancha", "Oficina"],
+    id: "p8",
+    skill: "Sentence building",
+    difficulty: "Building",
+    prompt: "Choose the best question for a phone call.",
+    options: ["Did you receive my message?", "You received my message?", "Receive my message you?", "Did received my message?"],
     correctOption: 0,
-    skill: "vocabulary"
+    explanation: "Did + subject + base verb is the correct past question form."
   },
   {
-    id: "q15",
-    prompt: "Read the sentence: 'Ana studied because she had a test.' Why did Ana study?",
-    options: ["She was tired.", "She had a test.", "She was late.", "She was hungry."],
+    id: "p9",
+    skill: "Reading comprehension",
+    difficulty: "Building",
+    prompt: "Read: 'Luis missed the first train, but he still arrived on time because the next train was express.' Why did Luis still arrive on time?",
+    options: ["He drove to work.", "The next train was express.", "The meeting was canceled.", "He left work early."],
     correctOption: 1,
-    skill: "reading"
+    explanation: "The sentence says the next train was express, so it helped him arrive on time."
   },
   {
-    id: "q16",
-    prompt: "Choose the correct answer: 'My parents ___ at work now.'",
-    options: ["is", "am", "are", "be"],
-    correctOption: 2,
-    skill: "grammar"
-  },
-  {
-    id: "q17",
-    prompt: "What is the best response to 'How are you?'",
-    options: ["Blue.", "Tomorrow.", "I am fine, thank you.", "At school."],
-    correctOption: 2,
-    skill: "conversation"
-  },
-  {
-    id: "q18",
-    prompt: "Choose the correct sentence.",
-    options: ["She can sings well.", "She can sing well.", "She cans sing well.", "She singing well can."],
-    correctOption: 1,
-    skill: "grammar"
-  },
-  {
-    id: "q19",
-    prompt: "What does 'between' mean?",
-    options: ["Encima de", "Debajo de", "Entre", "Detrás de"],
-    correctOption: 2,
-    skill: "vocabulary"
-  },
-  {
-    id: "q20",
-    prompt: "Choose the correct answer: 'If it rains, we will stay ___ home.'",
-    options: ["at", "on", "for", "to"],
+    id: "p10",
+    skill: "Sentence correction",
+    difficulty: "Building",
+    prompt: "Choose the correction: 'She didn't finished the report.'",
+    options: ["She didn't finish the report.", "She didn't finishing the report.", "She didn't finishes the report.", "She not finish the report."],
     correctOption: 0,
-    skill: "grammar"
+    explanation: "After didn't, use the base verb finish."
   },
   {
-    id: "q21",
-    prompt: "Read the sentence: 'The science class starts at 9:15.' When does science start?",
-    options: ["8:15", "9:15", "9:50", "10:15"],
+    id: "p11",
+    skill: "Vocabulary",
+    difficulty: "Strong",
+    prompt: "Which word is closest in meaning to 'reliable' in a workplace context?",
+    options: ["Late", "Dependable", "Unclear", "Temporary"],
     correctOption: 1,
-    skill: "reading"
+    explanation: "Reliable means dependable or consistently trustworthy."
   },
   {
-    id: "q22",
-    prompt: "Which word best completes the sentence? 'I was tired, ___ I finished my homework.'",
-    options: ["but", "because", "or", "if"],
+    id: "p12",
+    skill: "Grammar",
+    difficulty: "Strong",
+    prompt: "Complete the sentence: 'If the customer calls again, I ___ the supervisor immediately.'",
+    options: ["told", "tell", "will tell", "am telling yesterday"],
+    correctOption: 2,
+    explanation: "In a first conditional, use will + base verb in the result clause."
+  },
+  {
+    id: "p13",
+    skill: "Sentence building",
+    difficulty: "Strong",
+    prompt: "Choose the strongest professional sentence.",
+    options: [
+      "I would recommend checking the final numbers before we send the report.",
+      "I recommend check the final numbers before send the report.",
+      "Recommend the final numbers before we send the report.",
+      "I would recommended checking final numbers before send."
+    ],
     correctOption: 0,
-    skill: "grammar"
+    explanation: "This sentence is grammatically correct and sounds professional."
   },
   {
-    id: "q23",
-    prompt: "What does 'careful' mean?",
-    options: ["Ruidoso", "Lento", "Cuidadoso", "Cansado"],
-    correctOption: 2,
-    skill: "vocabulary"
-  },
-  {
-    id: "q24",
-    prompt: "Choose the sentence with the best grammar.",
-    options: ["Yesterday I go to the store.", "Yesterday I went to the store.", "Yesterday I goed to the store.", "Yesterday I going to the store."],
+    id: "p14",
+    skill: "Reading comprehension",
+    difficulty: "Strong",
+    prompt: "Read: 'Although the workshop was useful, several participants said the final section moved too quickly.' What concern did participants mention?",
+    options: ["The workshop started late.", "The final section moved too quickly.", "The trainer canceled the workshop.", "The topic was too basic."],
     correctOption: 1,
-    skill: "grammar"
+    explanation: "The sentence directly states that the final section moved too quickly."
   },
   {
-    id: "q25",
-    prompt: "Read the sentence: 'Luis wants to improve his English so he can study nursing.' Why does Luis want better English?",
-    options: ["To buy a car", "To travel tomorrow", "To study nursing", "To play soccer"],
-    correctOption: 2,
-    skill: "reading"
+    id: "p15",
+    skill: "Sentence correction",
+    difficulty: "Strong",
+    prompt: "Choose the best correction: 'If he will arrive early, we start the interview at once.'",
+    options: [
+      "If he arrives early, we will start the interview at once.",
+      "If he will arrive early, we will start the interview at once.",
+      "If he arrive early, we start the interview at once.",
+      "If arrives he early, we will start the interview at once."
+    ],
+    correctOption: 0,
+    explanation: "Use present in the if clause and will in the result clause."
   }
 ];
 
 export const placementBands = [
   {
-    id: "starter",
-    label: "Starter",
+    id: "beginner",
+    label: "Beginner",
     minScore: 0,
-    maxScore: 7,
-    summary: "You need strong basics first, so Level 1 will focus on core words, simple sentences, and confidence."
+    maxScore: 5,
+    summary:
+      "Start with clear foundations, everyday vocabulary, and short real-life sentences before moving into longer explanations."
   },
   {
-    id: "growing",
-    label: "Growing",
-    minScore: 8,
-    maxScore: 14,
-    summary: "You already know some English, so Level 1 will move a little faster and use more short reading and speaking practice."
+    id: "intermediate",
+    label: "Intermediate",
+    minScore: 6,
+    maxScore: 10,
+    summary:
+      "Build stronger control with past and future English, more accurate questions, and practical conversations for work and daily life."
   },
   {
-    id: "moving-up",
-    label: "Moving Up",
-    minScore: 15,
-    maxScore: 20,
-    summary: "You have a solid base, so Level 1 will emphasize clearer explanations, stronger writing, and independent responses."
-  },
-  {
-    id: "strong-start",
-    label: "Strong Start",
-    minScore: 21,
-    maxScore: 25,
-    summary: "You are starting with good English control, but the app still begins at Level 1 so each level unlocks in order."
+    id: "advanced",
+    label: "Advanced",
+    minScore: 11,
+    maxScore: 15,
+    summary:
+      "Refine professional communication, complex sentence control, reading comprehension, and confident explanations."
   }
 ];
 
 export function getPlacementBand(score) {
-  return (
-    placementBands.find((band) => score >= band.minScore && score <= band.maxScore) ??
-    placementBands[0]
-  );
+  return placementBands.find((band) => score >= band.minScore && score <= band.maxScore) || placementBands[0];
 }

@@ -1,26 +1,28 @@
 const storageKey = "ruta-english-level-app-state";
-const stepOffsetPattern = [0, 24, 52, 24, 0];
 const appScreens = ["home", "placement", "learn", "progress", "profile"];
+const defaultLearningGoal = "Improve English for work and daily conversations";
+const defaultProfile = {
+  studentName: "",
+  age: "",
+  selfReportedLevel: "not-sure",
+  learningGoal: defaultLearningGoal
+};
 
 const dailyQuotes = [
   {
-    text: "Small English steps still count as real progress.",
-    source: "Ruta reminder"
+    text: "Serious progress comes from short, consistent sessions that return to the same ideas more than once.",
+    source: "Study principle"
   },
   {
-    text: "Confidence grows when you keep showing up, even on short study days.",
-    source: "Daily focus"
+    text: "Useful English grows when you practice it in real situations, not only in isolated word lists.",
+    source: "Ruta note"
   },
   {
-    text: "Clear practice beats perfect practice when you are building a new language.",
-    source: "Study note"
+    text: "Clear, correct answers matter more than fast answers when you are building a new language.",
+    source: "Learning reminder"
   },
   {
-    text: "One more answer, one more sentence, one more level.",
-    source: "Momentum"
-  },
-  {
-    text: "Your voice in English gets stronger every time you use it.",
+    text: "Professional English improves when you explain your thinking, not only when you memorize phrases.",
     source: "Language coach"
   }
 ];
@@ -28,39 +30,42 @@ const dailyQuotes = [
 const screenMeta = {
   home: {
     kicker: "Dashboard",
-    note: "See your next best step and jump right into it."
+    note: "See your assigned level, next session, and current progress at a glance."
   },
   placement: {
     kicker: "Placement",
-    note: "Profile first, then the 25-question placement quiz."
+    note: "Set up your learner profile, then complete the 15-question placement test."
   },
   learn: {
     kicker: "Learn",
-    note: "Only one level is open at a time, with mini-steps inside it."
+    note: "Study one focused session at a time with lessons, practice, quizzes, and level tests."
   },
   progress: {
     kicker: "Progress",
-    note: "Track XP, completed steps, and what unlocks next."
+    note: "Track XP, session completion, level advancement, quiz history, and streaks."
   },
   profile: {
     kicker: "Profile",
-    note: "Adjust your learner profile, app look, and study controls."
+    note: "Update your learner profile, settings, and placement options."
   }
 };
 
 const state = {
   bootstrap: null,
-  profile: null,
+  profile: { ...defaultProfile },
   profileReady: false,
   placement: null,
   progress: null,
+  retakeCount: 0,
+  placementAnswers: [],
+  placementIndex: 0,
+  placementStatus: "idle",
+  placementChecked: false,
+  activeScreen: "placement",
   selectedLevelId: null,
-  selectedStepId: null,
-  levelStepProgress: null,
-  quizAnswers: [],
-  quizIndex: 0,
-  quizStatus: "idle",
-  activeScreen: "home",
+  selectedModuleId: null,
+  assessmentSession: null,
+  showPlacementResult: false,
   preferences: {
     theme: "sunrise",
     nightMode: false,
@@ -80,6 +85,7 @@ const elements = {
   todayFocusCard: document.querySelector("#today-focus-card"),
   dailyQuoteCard: document.querySelector("#daily-quote-card"),
   homeActionPanel: document.querySelector("#home-action-panel"),
+  learnRail: document.querySelector("#learn-rail"),
   progressHud: document.querySelector("#progress-hud"),
   questPanel: document.querySelector("#quest-panel"),
   statsPanel: document.querySelector("#stats-panel"),
@@ -109,6 +115,10 @@ function unique(values) {
   return Array.from(new Set(values));
 }
 
+function clamp(value, min, max) {
+  return Math.min(max, Math.max(min, value));
+}
+
 function isValidScreen(screenId) {
   return appScreens.includes(screenId);
 }
@@ -125,240 +135,371 @@ function getSafePreferences(preferences) {
   };
 }
 
-function getDisplayName() {
-  return state.profile?.studentName || "Learner";
+function normalizeLearningGoal(goal) {
+  const map = {
+    "school-success": "Prepare for interviews, school, or formal communication",
+    "daily-conversation": "Speak more confidently in daily life",
+    "reading-writing": "Read and write more accurately",
+    confidence: "Speak more confidently in daily life"
+  };
+
+  return map[goal] || String(goal || defaultLearningGoal);
 }
 
-function getLevelById(levelId) {
-  return state.bootstrap?.curriculum.levels.find((level) => level.id === levelId) || null;
-}
-
-function getVisibleLevels() {
-  return [...(state.bootstrap?.curriculum.levels || [])].sort((left, right) => left.order - right.order);
-}
-
-function getCurrentLevel() {
-  return getLevelById(state.progress?.currentLevelId) || getVisibleLevels()[0] || null;
-}
-
-function getStepsForLevel(level) {
-  if (!level) {
-    return [];
-  }
-
-  const lessonSteps = level.lessons.map((lesson, index) => ({
-    id: `${level.id}-step-lesson-${index + 1}`,
-    kind: "lesson",
-    orbLabel: String(index + 1),
-    title: `Lesson ${index + 1}`,
-    subtitle: lesson.title,
-    summary: lesson.objectives[0] || level.focus,
-    payload: lesson
-  }));
-
-  return [
-    ...lessonSteps,
-    {
-      id: `${level.id}-step-quiz`,
-      kind: "quiz",
-      orbLabel: "Q",
-      title: "Quiz",
-      subtitle: level.assessments.quiz.title,
-      summary: "Independent checkpoint. No hints are shown.",
-      payload: level.assessments.quiz
-    },
-    {
-      id: `${level.id}-step-test`,
-      kind: "test",
-      orbLabel: "T",
-      title: "Test",
-      subtitle: level.assessments.test.title,
-      summary: "Final level check. This also stays fully independent.",
-      payload: level.assessments.test
-    }
-  ];
-}
-
-function createStartingProgress() {
-  const levels = getVisibleLevels();
-  const firstLevelId = levels[0]?.id ?? "level-1";
+function normalizeStoredProfile(profile = {}) {
+  const parsedAge = Number(profile.age);
 
   return {
-    currentLevelId: firstLevelId,
-    unlockedIds: [firstLevelId],
-    completedIds: [],
-    creditedIds: [],
-    visibleLevelIds: levels.map((level) => level.id)
+    studentName: String(profile.studentName || "").trim(),
+    age: Number.isFinite(parsedAge) ? String(clamp(parsedAge, 14, 100)) : "",
+    selfReportedLevel: profile.selfReportedLevel || "not-sure",
+    learningGoal: normalizeLearningGoal(profile.learningGoal)
   };
 }
 
-function createDefaultLevelStepProgress() {
-  const progress = {};
-
-  getVisibleLevels().forEach((level) => {
-    const steps = getStepsForLevel(level);
-    const firstStepId = steps[0]?.id ?? null;
-
-    progress[level.id] = {
-      currentStepId: firstStepId,
-      unlockedStepIds: firstStepId ? [firstStepId] : [],
-      completedStepIds: []
-    };
-  });
-
-  return progress;
+function createBlankPlacementAnswers() {
+  return Array(state.bootstrap?.placementQuizQuestions.length || 15).fill(null);
 }
 
-function getLevelStepState(levelId) {
-  return state.levelStepProgress?.[levelId] ?? null;
+function createFreshLocalState() {
+  state.profile = { ...defaultProfile };
+  state.profileReady = false;
+  state.placement = null;
+  state.progress = null;
+  state.retakeCount = 0;
+  state.placementAnswers = createBlankPlacementAnswers();
+  state.placementIndex = 0;
+  state.placementStatus = "idle";
+  state.placementChecked = false;
+  state.activeScreen = "placement";
+  state.selectedLevelId = null;
+  state.selectedModuleId = null;
+  state.assessmentSession = null;
+  state.showPlacementResult = false;
+  state.preferences = getSafePreferences({});
 }
 
-function getPreferredStepId(levelId) {
+function getLevels() {
+  return [...(state.bootstrap?.curriculum.levels || [])].sort((left, right) => left.order - right.order);
+}
+
+function getLevelById(levelId) {
+  return getLevels().find((level) => level.id === levelId) || null;
+}
+
+function getAssignedLevel() {
+  return getLevelById(state.placement?.assignedLevelId) || null;
+}
+
+function getCurrentLevel() {
+  return getLevelById(state.progress?.currentLevelId) || getAssignedLevel() || getLevels()[0] || null;
+}
+
+function getSelectedLevel() {
+  return getLevelById(state.selectedLevelId) || getCurrentLevel() || getLevels()[0] || null;
+}
+
+function getLevelState(levelId) {
+  return state.progress?.levelStates?.[levelId] || null;
+}
+
+function getModules(levelId) {
+  return getLevelById(levelId)?.modules || [];
+}
+
+function getModuleById(levelId, moduleId) {
+  return getModules(levelId).find((module) => module.id === moduleId) || null;
+}
+
+function getLevelProgress(levelId) {
   const level = getLevelById(levelId);
-  const steps = getStepsForLevel(level);
-  const stepState = getLevelStepState(levelId);
+  const levelState = getLevelState(levelId);
+  const totalModules = level?.modules.length || 0;
+  const completedModules = levelState?.completedModuleIds.length || 0;
+  const levelTest = levelState?.levelTest || { score: null, passed: false, attempts: 0 };
 
-  if (!stepState || steps.length === 0) {
-    return null;
-  }
-
-  if (stepState.currentStepId) {
-    return stepState.currentStepId;
-  }
-
-  const lastCompleted = [...stepState.completedStepIds]
-    .map((stepId) => steps.find((step) => step.id === stepId))
-    .filter(Boolean)
-    .sort((left, right) => steps.findIndex((step) => step.id === left.id) - steps.findIndex((step) => step.id === right.id))
-    .at(-1);
-
-  return lastCompleted?.id ?? steps[0]?.id ?? null;
+  return {
+    totalModules,
+    completedModules,
+    modulePercent: totalModules ? Math.round((completedModules / totalModules) * 100) : 0,
+    levelTest
+  };
 }
 
-function getStepById(levelId, stepId) {
-  return getStepsForLevel(getLevelById(levelId)).find((step) => step.id === stepId) || null;
-}
-
-function getCurrentStep() {
-  const currentLevel = getCurrentLevel();
-  const currentStepId = currentLevel ? getLevelStepState(currentLevel.id)?.currentStepId : null;
-  return currentLevel && currentStepId ? getStepById(currentLevel.id, currentStepId) : null;
+function isLevelUnlocked(levelId) {
+  return Boolean(state.progress?.unlockedLevelIds?.includes(levelId));
 }
 
 function getLevelStatus(levelId) {
-  if (state.progress.completedIds.includes(levelId)) {
-    return "completed";
+  if (!state.progress) {
+    return levelId === getAssignedLevel()?.id ? "current" : "locked";
+  }
+
+  if (state.progress.creditedLevelIds.includes(levelId)) {
+    return "credited";
   }
 
   if (state.progress.currentLevelId === levelId) {
     return "current";
   }
 
-  if (state.progress.unlockedIds.includes(levelId)) {
-    return "ready";
-  }
-
-  return "locked";
-}
-
-function getStepStatus(levelId, stepId) {
-  const stepState = getLevelStepState(levelId);
-
-  if (!stepState) {
-    return "locked";
-  }
-
-  if (stepState.completedStepIds.includes(stepId)) {
+  if (state.progress.completedLevelIds.includes(levelId)) {
     return "completed";
   }
 
-  if (stepState.currentStepId === stepId) {
-    return "current";
-  }
-
-  if (stepState.unlockedStepIds.includes(stepId)) {
-    return "ready";
+  if (state.progress.unlockedLevelIds.includes(levelId)) {
+    return "open";
   }
 
   return "locked";
 }
 
-function setSelectedLevel(levelId) {
-  state.selectedLevelId = levelId;
-  state.selectedStepId = getPreferredStepId(levelId);
+function getCurrentModule(levelId = getCurrentLevel()?.id) {
+  if (!levelId) {
+    return null;
+  }
+
+  const levelState = getLevelState(levelId);
+  const currentModuleId = levelState?.currentModuleId;
+
+  return currentModuleId ? getModuleById(levelId, currentModuleId) : null;
 }
 
-function normalizeProfilePayload(payload = {}) {
-  const answers = Array.isArray(payload.answers) ? payload.answers.map(Number) : [];
+function getSelectedModule() {
+  const selectedLevel = getSelectedLevel();
 
-  return {
-    studentName: String(payload.studentName || "Student").trim() || "Student",
-    ageGroup: payload.ageGroup || "14-16",
-    country: String(payload.country || "Mexico").trim() || "Mexico",
-    learningGoal: payload.learningGoal || "school-success",
-    answers
-  };
+  if (!selectedLevel) {
+    return null;
+  }
+
+  return getModuleById(selectedLevel.id, state.selectedModuleId) || getCurrentModule(selectedLevel.id) || selectedLevel.modules[0] || null;
 }
 
-function calculateCorrectCountLocally(answers) {
-  return state.bootstrap.placementQuizQuestions.reduce((count, question, index) => {
-    return count + (answers[index] === question.correctOption ? 1 : 0);
-  }, 0);
+function getModuleStatus(levelId, moduleId) {
+  const levelStatus = getLevelStatus(levelId);
+  const levelState = getLevelState(levelId);
+
+  if (!levelState || levelStatus === "locked") {
+    return "locked";
+  }
+
+  if (levelState.completedModuleIds.includes(moduleId)) {
+    return "completed";
+  }
+
+  if (levelState.currentModuleId === moduleId) {
+    return "current";
+  }
+
+  if (levelState.unlockedModuleIds.includes(moduleId)) {
+    return "open";
+  }
+
+  if (levelStatus === "credited") {
+    return "completed";
+  }
+
+  return "locked";
 }
 
-function getPlacementBandLocally(score) {
-  return (
-    state.bootstrap.placementBands.find((band) => score >= band.minScore && score <= band.maxScore) ??
-    state.bootstrap.placementBands[0]
+function isLevelTestUnlocked(levelId) {
+  const level = getLevelById(levelId);
+  const levelState = getLevelState(levelId);
+
+  if (!level || !levelState) {
+    return false;
+  }
+
+  return level.modules.every((module) => levelState.completedModuleIds.includes(module.id));
+}
+
+function getLevelTestStatus(levelId) {
+  const levelState = getLevelState(levelId);
+
+  if (!levelState || getLevelStatus(levelId) === "locked") {
+    return "locked";
+  }
+
+  if (levelState.levelTest?.passed) {
+    return "passed";
+  }
+
+  if (isLevelTestUnlocked(levelId)) {
+    return "open";
+  }
+
+  return "locked";
+}
+
+function getDisplayName() {
+  return state.profileReady && state.profile.studentName ? state.profile.studentName : "Learner";
+}
+
+function getTodayKey() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function recordActivity() {
+  if (!state.progress) {
+    return;
+  }
+
+  state.progress.activityDates = unique([...(state.progress.activityDates || []), getTodayKey()]).sort();
+}
+
+function computeStreak(activityDates = []) {
+  if (activityDates.length === 0) {
+    return 0;
+  }
+
+  const dateMap = new Set(activityDates);
+  const today = new Date();
+  let streak = 0;
+
+  for (let offset = 0; offset < 365; offset += 1) {
+    const date = new Date(today);
+    date.setDate(today.getDate() - offset);
+    const key = date.toISOString().slice(0, 10);
+
+    if (dateMap.has(key)) {
+      streak += 1;
+      continue;
+    }
+
+    if (offset === 0) {
+      const yesterday = new Date(today);
+      yesterday.setDate(today.getDate() - 1);
+      if (!dateMap.has(yesterday.toISOString().slice(0, 10))) {
+        return 0;
+      }
+      continue;
+    }
+
+    break;
+  }
+
+  return streak;
+}
+
+function getAllStoredResults(bucketName) {
+  if (!state.progress?.levelStates) {
+    return [];
+  }
+
+  return Object.values(state.progress.levelStates).flatMap((levelState) =>
+    Object.values(levelState?.[bucketName] || {})
   );
 }
 
-function createProgressFromPlacementLocally(placement) {
-  const orderedLevels = getVisibleLevels();
-  const currentLevel =
-    orderedLevels.find((level) => level.id === placement.startingLevelId) ?? orderedLevels[0] ?? null;
+function buildDashboardMetrics() {
+  const quizResults = getAllStoredResults("quizScores");
+  const sessionTestResults = getAllStoredResults("sessionTestScores");
+  const passedLevelTests = Object.values(state.progress?.levelStates || {})
+    .map((levelState) => levelState.levelTest)
+    .filter((levelTest) => levelTest?.passed);
+  const completedModules = Object.values(state.progress?.levelStates || {}).reduce((count, levelState) => {
+    return count + (levelState.completedModuleIds?.length || 0);
+  }, 0);
+  const averageQuiz = quizResults.length
+    ? Math.round(
+        quizResults.reduce((total, result) => total + result.percentage, 0) / quizResults.length
+      )
+    : 0;
+  const streak = computeStreak(state.progress?.activityDates || []);
+  const xp =
+    (state.placement?.score || 0) * 10 +
+    completedModules * 60 +
+    quizResults.reduce((total, result) => total + result.score * 4, 0) +
+    sessionTestResults.reduce((total, result) => total + result.score * 6, 0) +
+    passedLevelTests.length * 120;
 
   return {
-    currentLevelId: currentLevel ? currentLevel.id : null,
-    unlockedIds: currentLevel ? [currentLevel.id] : [],
-    completedIds: [],
-    creditedIds: placement.autoCreditedLevelIds ?? [],
-    visibleLevelIds: orderedLevels.map((level) => level.id)
+    completedModules,
+    averageQuiz,
+    streak,
+    xp,
+    passedLevelTests: passedLevelTests.length,
+    unlockedLevels: state.progress?.unlockedLevelIds?.length || 0,
+    visibleLevels: state.progress?.visibleLevelIds?.length || 0
   };
 }
 
-function calculatePlacementLocally(payload = {}) {
-  const profile = normalizeProfilePayload(payload);
-  const answers = profile.answers.slice(0, state.bootstrap.placementQuizQuestions.length);
+function getDailyQuote() {
+  const index = new Date().getDate() % dailyQuotes.length;
+  return dailyQuotes[index];
+}
 
-  if (answers.length !== state.bootstrap.placementQuizQuestions.length) {
-    throw new Error(`Expected ${state.bootstrap.placementQuizQuestions.length} placement answers.`);
+function createAssessmentSession(levelId, moduleId, kind) {
+  const level = getLevelById(levelId);
+  const module = moduleId ? getModuleById(levelId, moduleId) : null;
+  const assessment =
+    kind === "miniQuiz"
+      ? module?.miniQuiz
+      : kind === "sessionTest"
+        ? module?.sessionTest
+        : level?.levelTest;
+
+  if (!assessment) {
+    return null;
   }
 
-  const correctCount = calculateCorrectCountLocally(answers);
-  const placementBand = getPlacementBandLocally(correctCount);
-  const startingLevelId = getVisibleLevels()[0]?.id ?? "level-1";
-  const placement = {
-    profile,
-    placementBandId: placementBand.id,
-    stageLabel: placementBand.label,
-    correctCount,
-    totalQuestions: state.bootstrap.placementQuizQuestions.length,
-    startingLevelId,
-    autoCreditedLevelIds: [],
-    notes: [
-      `Placement profile: ${placementBand.label}.`,
-      "You begin in Level 1 and unlock the next levels one by one.",
-      placementBand.summary,
-      "Quizzes and tests never show hints."
-    ]
+  return {
+    id: `${levelId}:${moduleId || "level"}:${kind}`,
+    levelId,
+    moduleId,
+    kind,
+    title: assessment.title,
+    passScore: assessment.passScore,
+    questions: assessment.questions,
+    answers: Array(assessment.questions.length).fill(null),
+    currentIndex: 0,
+    checked: false,
+    result: null
+  };
+}
+
+function normalizeStoredProgress(progress) {
+  if (!progress || typeof progress !== "object" || !progress.levelStates) {
+    return null;
+  }
+
+  const normalized = {
+    assignedLevelId: progress.assignedLevelId || null,
+    currentLevelId: progress.currentLevelId || null,
+    unlockedLevelIds: Array.isArray(progress.unlockedLevelIds) ? progress.unlockedLevelIds : [],
+    completedLevelIds: Array.isArray(progress.completedLevelIds) ? progress.completedLevelIds : [],
+    creditedLevelIds: Array.isArray(progress.creditedLevelIds) ? progress.creditedLevelIds : [],
+    visibleLevelIds: Array.isArray(progress.visibleLevelIds) ? progress.visibleLevelIds : getLevels().map((level) => level.id),
+    levelStates: {},
+    totalQuizAttempts: Number(progress.totalQuizAttempts || 0),
+    totalSessionTests: Number(progress.totalSessionTests || 0),
+    totalLevelTests: Number(progress.totalLevelTests || 0),
+    activityDates: Array.isArray(progress.activityDates) ? progress.activityDates : []
   };
 
-  return {
-    profile,
-    placement,
-    progress: createProgressFromPlacementLocally(placement)
-  };
+  getLevels().forEach((level) => {
+    const storedLevelState = progress.levelStates[level.id] || {};
+    normalized.levelStates[level.id] = {
+      currentModuleId: storedLevelState.currentModuleId || level.modules[0]?.id || null,
+      unlockedModuleIds: Array.isArray(storedLevelState.unlockedModuleIds)
+        ? storedLevelState.unlockedModuleIds
+        : level.modules[0]
+          ? [level.modules[0].id]
+          : [],
+      completedModuleIds: Array.isArray(storedLevelState.completedModuleIds)
+        ? storedLevelState.completedModuleIds
+        : [],
+      quizScores: storedLevelState.quizScores || {},
+      sessionTestScores: storedLevelState.sessionTestScores || {},
+      levelTest: storedLevelState.levelTest || {
+        attempts: 0,
+        score: null,
+        passed: false
+      }
+    };
+  });
+
+  return normalized;
 }
 
 async function fetchJsonFromCandidates(candidates) {
@@ -367,7 +508,9 @@ async function fetchJsonFromCandidates(candidates) {
   for (const candidate of candidates) {
     try {
       const response = await fetch(candidate, {
-        cache: "no-store"
+        headers: {
+          Accept: "application/json"
+        }
       });
 
       if (!response.ok) {
@@ -380,20 +523,11 @@ async function fetchJsonFromCandidates(candidates) {
     }
   }
 
-  throw lastError || new Error("Unable to load JSON data.");
+  throw lastError || new Error("Unable to load JSON payload.");
 }
 
 async function loadBootstrapPayload() {
-  return await fetchJsonFromCandidates([
-    ...getRelativeCandidates("bootstrap.json"),
-    ...getRelativeCandidates("api/bootstrap")
-  ]);
-}
-
-function focusCurrentPath() {
-  if (state.progress?.currentLevelId) {
-    setSelectedLevel(state.progress.currentLevelId);
-  }
+  return fetchJsonFromCandidates([...getRelativeCandidates("bootstrap.json"), ...getRelativeCandidates("api/bootstrap")]);
 }
 
 function persistState() {
@@ -404,89 +538,63 @@ function persistState() {
       profileReady: state.profileReady,
       placement: state.placement,
       progress: state.progress,
-      selectedLevelId: state.selectedLevelId,
-      selectedStepId: state.selectedStepId,
-      levelStepProgress: state.levelStepProgress,
-      quizAnswers: state.quizAnswers,
-      quizIndex: state.quizIndex,
-      quizStatus: state.quizStatus,
+      retakeCount: state.retakeCount,
+      placementAnswers: state.placementAnswers,
+      placementIndex: state.placementIndex,
+      placementStatus: state.placementStatus,
+      placementChecked: state.placementChecked,
       activeScreen: state.activeScreen,
+      selectedLevelId: state.selectedLevelId,
+      selectedModuleId: state.selectedModuleId,
       preferences: state.preferences
     })
   );
 }
 
 function restoreState() {
+  createFreshLocalState();
+
   const raw = localStorage.getItem(storageKey);
 
   if (!raw) {
-    return false;
+    return;
   }
 
   try {
     const parsed = JSON.parse(raw);
-    state.profile = parsed.profile;
-    state.profileReady = Boolean(parsed.profileReady);
-    state.placement = parsed.placement;
-    state.progress = parsed.progress;
-    state.selectedLevelId = parsed.selectedLevelId;
-    state.selectedStepId = parsed.selectedStepId;
-    state.levelStepProgress = parsed.levelStepProgress;
-    state.quizAnswers = Array.isArray(parsed.quizAnswers) ? parsed.quizAnswers : [];
-    state.quizIndex = Number.isInteger(parsed.quizIndex) ? parsed.quizIndex : 0;
-    state.quizStatus = parsed.quizStatus || "idle";
-    state.activeScreen = isValidScreen(parsed.activeScreen) ? parsed.activeScreen : "home";
     state.preferences = getSafePreferences(parsed.preferences);
-    return true;
+    state.profile = normalizeStoredProfile(parsed.profile);
+    state.profileReady = Boolean(parsed.profileReady && state.profile.studentName && Number(state.profile.age) >= 14);
+    state.placement = parsed.placement && parsed.placement.assignedLevelId ? parsed.placement : null;
+    state.progress = normalizeStoredProgress(parsed.progress);
+    state.retakeCount = Number(parsed.retakeCount || 0);
+    state.placementAnswers = Array.isArray(parsed.placementAnswers)
+      ? parsed.placementAnswers.slice(0, state.bootstrap.placementQuizQuestions.length)
+      : createBlankPlacementAnswers();
+    state.placementAnswers = [
+      ...state.placementAnswers,
+      ...Array(Math.max(0, state.bootstrap.placementQuizQuestions.length - state.placementAnswers.length)).fill(null)
+    ];
+    state.placementIndex = clamp(Number(parsed.placementIndex || 0), 0, state.bootstrap.placementQuizQuestions.length - 1);
+    state.placementStatus = parsed.placementStatus === "correct" || parsed.placementStatus === "wrong" ? parsed.placementStatus : "idle";
+    state.placementChecked = Boolean(parsed.placementChecked);
+    state.selectedLevelId = parsed.selectedLevelId || state.progress?.currentLevelId || state.placement?.assignedLevelId || null;
+    state.selectedModuleId = parsed.selectedModuleId || getCurrentModule(state.selectedLevelId)?.id || null;
+
+    if (!state.profileReady) {
+      state.activeScreen = "placement";
+      return;
+    }
+
+    if (!state.placement || !state.progress) {
+      state.activeScreen = "placement";
+      return;
+    }
+
+    state.activeScreen = isValidScreen(parsed.activeScreen) ? parsed.activeScreen : "home";
   } catch {
-    return false;
+    createFreshLocalState();
   }
-}
-
-function loadInitialState() {
-  state.profile = {
-    studentName: "Marisol",
-    ageGroup: "14-16",
-    country: "Mexico",
-    learningGoal: "school-success"
-  };
-  state.profileReady = false;
-  state.placement = null;
-  state.progress = createStartingProgress();
-  state.levelStepProgress = createDefaultLevelStepProgress();
-  state.activeScreen = "home";
-  state.preferences = {
-    theme: "sunrise",
-    nightMode: false,
-    editMode: false
-  };
-  setSelectedLevel(state.progress.currentLevelId);
-  state.quizAnswers = Array(state.bootstrap.placementQuizQuestions.length).fill(null);
-  state.quizIndex = 0;
-  state.quizStatus = "idle";
-  persistState();
-}
-
-function syncForm() {
-  if (!state.profile) {
-    return;
-  }
-
-  elements.placementForm.studentName.value = state.profile.studentName ?? "Marisol";
-  elements.placementForm.ageGroup.value = state.profile.ageGroup ?? "14-16";
-  elements.placementForm.country.value = state.profile.country ?? "Mexico";
-  elements.placementForm.learningGoal.value = state.profile.learningGoal ?? "school-success";
-}
-
-function renderStatus(message = "") {
-  if (!message) {
-    elements.statusBanner.classList.add("hidden");
-    elements.statusBanner.textContent = "";
-    return;
-  }
-
-  elements.statusBanner.classList.remove("hidden");
-  elements.statusBanner.innerHTML = message;
 }
 
 function applyPreferences() {
@@ -495,155 +603,561 @@ function applyPreferences() {
   elements.body.dataset.editMode = String(state.preferences.editMode);
 }
 
-function switchScreen(screenId, options = {}) {
-  const { focusLearnPath = false, preserveScroll = false } = options;
-
-  if (!isValidScreen(screenId)) {
+function renderStatus(message = "", tone = "info") {
+  if (!message) {
+    elements.statusBanner.className = "status-banner hidden";
+    elements.statusBanner.textContent = "";
     return;
   }
 
-  if (focusLearnPath) {
-    focusCurrentPath();
+  elements.statusBanner.className = `status-banner ${tone}`;
+  elements.statusBanner.textContent = message;
+}
+
+function syncForm() {
+  if (!elements.placementForm) {
+    return;
   }
 
-  state.activeScreen = screenId;
-  persistState();
-  renderAll();
+  const nameInput = elements.placementForm.querySelector('[name="studentName"]');
+  const ageInput = elements.placementForm.querySelector('[name="age"]');
+  const levelInput = elements.placementForm.querySelector('[name="selfReportedLevel"]');
+  const goalInput = elements.placementForm.querySelector('[name="learningGoal"]');
 
-  if (!preserveScroll) {
-    elements.phoneScreen.scrollTop = 0;
+  if (nameInput) {
+    nameInput.value = state.profile.studentName || "";
+  }
+
+  if (ageInput) {
+    ageInput.value = state.profile.age || "";
+  }
+
+  if (levelInput) {
+    levelInput.value = state.profile.selfReportedLevel || "not-sure";
+  }
+
+  if (goalInput) {
+    goalInput.value = state.profile.learningGoal || defaultLearningGoal;
   }
 }
 
-function getDailyQuote() {
-  const today = new Date();
-  const yearStart = new Date(today.getFullYear(), 0, 0);
-  const dayIndex = Math.floor((today - yearStart) / 86400000);
-  return dailyQuotes[dayIndex % dailyQuotes.length];
-}
-
-function getCompletedStepCount() {
-  if (!state.levelStepProgress) {
-    return 0;
+function guardScreen(screenId) {
+  if (!state.profileReady && screenId !== "placement" && screenId !== "profile") {
+    renderStatus("Complete your learner profile first.", "warning");
+    return "placement";
   }
 
-  return Object.values(state.levelStepProgress).reduce((total, stepState) => {
-    return total + stepState.completedStepIds.length;
-  }, 0);
-}
-
-function buildDashboardMetrics() {
-  const answeredCount = state.quizAnswers.filter((value) => value !== null).length;
-  const completedSteps = getCompletedStepCount();
-  const totalVisibleLevels = state.progress?.visibleLevelIds?.length ?? Math.max(getVisibleLevels().length, 1);
-  const unlockedLevels = state.progress?.unlockedIds?.length ?? 1;
-  const xp = completedSteps * 12 + (state.placement ? state.placement.correctCount * 4 : answeredCount * 2);
-  const roadmapPercent = Math.round((unlockedLevels / Math.max(totalVisibleLevels, 1)) * 100);
-  const questCount =
-    Number(state.profileReady) + Number(Boolean(state.placement)) + Math.min(completedSteps, 1);
-
-  return {
-    answeredCount,
-    completedSteps,
-    totalVisibleLevels,
-    unlockedLevels,
-    xp,
-    roadmapPercent,
-    questCount
-  };
-}
-
-function buildQuestItems() {
-  const currentLevel = getCurrentLevel();
-  const currentStep = getCurrentStep();
-  const answeredCount = state.quizAnswers.filter((value) => value !== null).length;
-  const totalQuestions = state.bootstrap.placementQuizQuestions.length;
-  const completedSteps = getCompletedStepCount();
-
-  return [
-    {
-      title: "Save your profile",
-      copy: "Fill out the learner basics so the placement flow can unlock.",
-      current: state.profileReady ? 1 : 0,
-      total: 1
-    },
-    {
-      title: "Finish placement quiz",
-      copy: "Answer all 25 questions with no hints, then get your starting pace profile.",
-      current: state.placement ? totalQuestions : answeredCount,
-      total: totalQuestions
-    },
-    {
-      title: currentStep ? `Complete ${currentStep.title.toLowerCase()}` : "Complete Level 1",
-      copy: currentStep
-        ? `${currentLevel.title} is open now. Finish the current mini-step to move forward.`
-        : "Keep unlocking the next part of the path one step at a time.",
-      current: completedSteps,
-      total: Math.max(completedSteps + Number(Boolean(currentStep)), 1)
-    }
-  ];
-}
-
-function getPlacementProgressCopy() {
-  if (!state.profileReady) {
-    return "Set up your learner profile so the placement quiz can unlock.";
+  if (state.profileReady && !state.placement && screenId !== "placement" && screenId !== "profile") {
+    renderStatus("Finish the placement test to unlock the full app.", "warning");
+    return "placement";
   }
 
-  if (!state.placement) {
-    return `You are on question ${state.quizIndex + 1} of ${state.bootstrap.placementQuizQuestions.length}.`;
-  }
-
-  return `${state.placement.stageLabel} profile ready. Level 1 is open now.`;
-}
-
-function getHomeActionConfig() {
-  if (!state.profileReady) {
-    return {
-      title: "Start your learner setup",
-      copy: "Save the basic profile first so the app can unlock placement.",
-      primaryLabel: "Open placement",
-      primaryScreen: "placement",
-      secondaryLabel: "See your dashboard",
-      secondaryScreen: "home"
-    };
-  }
-
-  if (!state.placement) {
-    return {
-      title: "Take the placement quiz",
-      copy: "The quiz sets your pacing, but it still opens only Level 1 first.",
-      primaryLabel: "Go to quiz",
-      primaryScreen: "placement",
-      secondaryLabel: "Check progress",
-      secondaryScreen: "progress"
-    };
-  }
-
-  return {
-    title: "Continue your current level",
-    copy: "Jump back into the current mini-path and finish the next unlocked step.",
-    primaryLabel: "Open learn path",
-    primaryScreen: "learn",
-    secondaryLabel: "View progress",
-    secondaryScreen: "progress"
-  };
+  return screenId;
 }
 
 function getScreenTitle() {
   switch (state.activeScreen) {
     case "home":
-      return `${getDisplayName()}, ready today?`;
+      return state.placement ? `${getDisplayName()}, keep building.` : "Welcome to Ruta English";
     case "placement":
-      return "Placement setup";
+      return state.placement ? "Placement and profile" : "Complete your setup";
     case "learn":
-      return "Your unlocked path";
+      return state.placement ? `${getAssignedLevel()?.title || "Your"} study plan` : "Study path";
     case "progress":
-      return "See your growth";
+      return "Track your progress";
     case "profile":
-      return "Profile and app look";
+      return "Profile and settings";
     default:
       return "Ruta English";
   }
+}
+
+function switchScreen(screenId) {
+  const safeScreen = guardScreen(screenId);
+
+  if (!isValidScreen(safeScreen)) {
+    return;
+  }
+
+  state.activeScreen = safeScreen;
+  state.showPlacementResult = safeScreen === "placement" ? state.showPlacementResult : false;
+  persistState();
+  renderAll();
+  elements.phoneScreen.scrollTop = 0;
+}
+
+function getPlacementBandLocally(score) {
+  return (
+    state.bootstrap.placementBands.find((band) => score >= band.minScore && score <= band.maxScore) ||
+    state.bootstrap.placementBands[0]
+  );
+}
+
+function calculatePlacementLocally(profile, answers) {
+  const score = state.bootstrap.placementQuizQuestions.reduce((count, question, index) => {
+    return count + (answers[index] === question.correctOption ? 1 : 0);
+  }, 0);
+  const band = getPlacementBandLocally(score);
+  const level = getLevelById(band.id) || getLevels()[0];
+
+  return {
+    profile,
+    placementBandId: band.id,
+    assignedLevelId: level.id,
+    assignedLevelLabel: band.label,
+    stageLabel: band.label,
+    score,
+    correctCount: score,
+    totalQuestions: state.bootstrap.placementQuizQuestions.length,
+    percentage: Math.round((score / state.bootstrap.placementQuizQuestions.length) * 100),
+    autoCreditedLevelIds:
+      level.id === "advanced" ? ["beginner", "intermediate"] : level.id === "intermediate" ? ["beginner"] : [],
+    recommendation:
+      level.id === "beginner"
+        ? "Start with clear daily English and frequent repetition."
+        : level.id === "intermediate"
+          ? "Strengthen control with more accurate grammar, questions, and practical conversations."
+          : "Refine complex language, reading, and professional communication.",
+    notes: [
+      `Assigned level: ${band.label}.`,
+      band.summary,
+      `Self-reported level: ${
+        profile.selfReportedLevel === "not-sure" ? "Not sure" : profile.selfReportedLevel
+      }.`,
+      "Quizzes and tests keep hints turned off so progress stays independent."
+    ]
+  };
+}
+
+function buildProfileFromForm(form) {
+  const formData = new FormData(form);
+  const studentName = String(formData.get("studentName") || "").trim();
+  const age = Number(formData.get("age"));
+  const selfReportedLevel = String(formData.get("selfReportedLevel") || "not-sure");
+  const learningGoal = String(formData.get("learningGoal") || defaultLearningGoal).trim();
+
+  return {
+    studentName,
+    age: Number.isFinite(age) ? clamp(age, 14, 100) : null,
+    selfReportedLevel,
+    learningGoal
+  };
+}
+
+function validateProfile(profile) {
+  if (!profile.studentName) {
+    return "Enter your name to continue.";
+  }
+
+  if (!Number.isFinite(profile.age) || profile.age < 14 || profile.age > 100) {
+    return "Age must be between 14 and 100.";
+  }
+
+  if (!profile.learningGoal) {
+    return "Choose a main learning goal.";
+  }
+
+  return "";
+}
+
+function resetPlacementFlow() {
+  state.placement = null;
+  state.progress = null;
+  state.placementAnswers = createBlankPlacementAnswers();
+  state.placementIndex = 0;
+  state.placementStatus = "idle";
+  state.placementChecked = false;
+  state.selectedLevelId = null;
+  state.selectedModuleId = null;
+  state.assessmentSession = null;
+  state.showPlacementResult = false;
+}
+
+function saveProfile(event) {
+  event?.preventDefault?.();
+
+  const profile = buildProfileFromForm(elements.placementForm);
+  const error = validateProfile(profile);
+
+  if (error) {
+    renderStatus(error, "warning");
+    return;
+  }
+
+  state.profile = {
+    studentName: profile.studentName,
+    age: String(profile.age),
+    selfReportedLevel: profile.selfReportedLevel,
+    learningGoal: profile.learningGoal
+  };
+  state.profileReady = true;
+
+  if (!state.placement) {
+    state.activeScreen = "placement";
+  }
+
+  persistState();
+  renderStatus(
+    state.placement
+      ? "Profile updated. Your placement result and progress are still saved."
+      : "Profile saved. Continue to the placement test below.",
+    "success"
+  );
+  renderAll();
+}
+
+function choosePlacementAnswer(optionIndex) {
+  if (state.placementChecked || state.showPlacementResult) {
+    return;
+  }
+
+  state.placementAnswers[state.placementIndex] = optionIndex;
+  persistState();
+  renderPlacementScreen();
+}
+
+function finalizePlacement() {
+  const profile = {
+    ...state.profile,
+    age: Number(state.profile.age)
+  };
+  const placement = calculatePlacementLocally(profile, state.placementAnswers);
+  state.placement = placement;
+  state.progress = createFreshProgressFromPlacement(placement);
+  state.selectedLevelId = placement.assignedLevelId;
+  state.selectedModuleId = getCurrentModule(placement.assignedLevelId)?.id || getLevelById(placement.assignedLevelId)?.modules[0]?.id || null;
+  state.placementStatus = "idle";
+  state.placementChecked = false;
+  state.showPlacementResult = true;
+  state.activeScreen = "placement";
+  persistState();
+  renderAll();
+}
+
+function createFreshProgressFromPlacement(placement) {
+  const currentLevel = getLevelById(placement.assignedLevelId) || getLevels()[0];
+  const creditedLevelIds = placement.autoCreditedLevelIds || [];
+  const unlockedLevelIds = getLevels()
+    .filter((level) => level.order <= currentLevel.order)
+    .map((level) => level.id);
+  const levelStates = {};
+
+  getLevels().forEach((level) => {
+    const isCredited = creditedLevelIds.includes(level.id);
+    levelStates[level.id] = {
+      currentModuleId: isCredited ? null : level.modules[0]?.id || null,
+      unlockedModuleIds: isCredited ? level.modules.map((module) => module.id) : level.modules[0] ? [level.modules[0].id] : [],
+      completedModuleIds: isCredited ? level.modules.map((module) => module.id) : [],
+      quizScores: {},
+      sessionTestScores: {},
+      levelTest: isCredited
+        ? {
+            attempts: 0,
+            score: 100,
+            passed: true
+          }
+        : {
+            attempts: 0,
+            score: null,
+            passed: false
+          }
+    };
+  });
+
+  return {
+    assignedLevelId: currentLevel.id,
+    currentLevelId: currentLevel.id,
+    unlockedLevelIds,
+    completedLevelIds: [...creditedLevelIds],
+    creditedLevelIds,
+    visibleLevelIds: getLevels().map((level) => level.id),
+    levelStates,
+    totalQuizAttempts: 0,
+    totalSessionTests: 0,
+    totalLevelTests: 0,
+    activityDates: []
+  };
+}
+
+function handlePlacementAction() {
+  if (state.showPlacementResult) {
+    state.showPlacementResult = false;
+    state.activeScreen = "home";
+    persistState();
+    renderAll();
+    return;
+  }
+
+  const currentAnswer = state.placementAnswers[state.placementIndex];
+
+  if (currentAnswer === null || currentAnswer === undefined) {
+    renderStatus("Choose one answer before continuing.", "warning");
+    return;
+  }
+
+  if (!state.placementChecked) {
+    const currentQuestion = state.bootstrap.placementQuizQuestions[state.placementIndex];
+    state.placementStatus = currentAnswer === currentQuestion.correctOption ? "correct" : "wrong";
+    state.placementChecked = true;
+    persistState();
+    renderPlacementScreen();
+    return;
+  }
+
+  if (state.placementIndex === state.bootstrap.placementQuizQuestions.length - 1) {
+    finalizePlacement();
+    return;
+  }
+
+  state.placementIndex += 1;
+  state.placementStatus = "idle";
+  state.placementChecked = false;
+  persistState();
+  renderPlacementScreen();
+}
+
+function startAssessment(levelId, moduleId, kind) {
+  const session = createAssessmentSession(levelId, moduleId, kind);
+
+  if (!session) {
+    return;
+  }
+
+  state.assessmentSession = session;
+  renderAll();
+}
+
+function chooseAssessmentAnswer(optionIndex) {
+  if (!state.assessmentSession || state.assessmentSession.checked || state.assessmentSession.result) {
+    return;
+  }
+
+  state.assessmentSession.answers[state.assessmentSession.currentIndex] = optionIndex;
+  renderAssessmentPanel();
+}
+
+function moveToNextModule(levelId, moduleId) {
+  const level = getLevelById(levelId);
+  const levelState = getLevelState(levelId);
+
+  if (!level || !levelState) {
+    return;
+  }
+
+  const moduleIndex = level.modules.findIndex((module) => module.id === moduleId);
+  const nextModule = level.modules[moduleIndex + 1] || null;
+
+  if (nextModule) {
+    levelState.unlockedModuleIds = unique([...levelState.unlockedModuleIds, nextModule.id]);
+    levelState.currentModuleId = nextModule.id;
+    state.selectedModuleId = nextModule.id;
+  } else {
+    levelState.currentModuleId = null;
+    state.selectedModuleId = moduleId;
+  }
+}
+
+function handlePassedLevelTest(levelId) {
+  const currentLevel = getLevelById(levelId);
+
+  if (!currentLevel || !state.progress) {
+    return;
+  }
+
+  state.progress.completedLevelIds = unique([...state.progress.completedLevelIds, levelId]);
+
+  if (currentLevel.nextLevelId) {
+    state.progress.unlockedLevelIds = unique([
+      ...state.progress.unlockedLevelIds,
+      currentLevel.nextLevelId
+    ]);
+    state.progress.currentLevelId = currentLevel.nextLevelId;
+    const nextLevelState = getLevelState(currentLevel.nextLevelId);
+
+    if (nextLevelState && !nextLevelState.currentModuleId) {
+      nextLevelState.currentModuleId = getLevelById(currentLevel.nextLevelId)?.modules[0]?.id || null;
+    }
+
+    if (nextLevelState && nextLevelState.unlockedModuleIds.length === 0) {
+      const firstModuleId = getLevelById(currentLevel.nextLevelId)?.modules[0]?.id || null;
+      if (firstModuleId) {
+        nextLevelState.unlockedModuleIds = [firstModuleId];
+      }
+    }
+
+    state.selectedLevelId = currentLevel.nextLevelId;
+    state.selectedModuleId = getCurrentModule(currentLevel.nextLevelId)?.id || getLevelById(currentLevel.nextLevelId)?.modules[0]?.id || null;
+    renderStatus(`${getLevelById(currentLevel.nextLevelId)?.title || "Next level"} unlocked.`, "success");
+  } else {
+    state.progress.currentLevelId = levelId;
+    state.selectedLevelId = levelId;
+    renderStatus("You completed the highest available level in this version of the app.", "success");
+  }
+}
+
+function storeAssessmentResult() {
+  const session = state.assessmentSession;
+
+  if (!session || !state.progress) {
+    return;
+  }
+
+  const score = session.questions.reduce((count, question, index) => {
+    return count + (session.answers[index] === question.correctIndex ? 1 : 0);
+  }, 0);
+  const percentage = Math.round((score / session.questions.length) * 100);
+  const passed = percentage >= session.passScore;
+  const result = {
+    score,
+    total: session.questions.length,
+    percentage,
+    passed,
+    answers: [...session.answers],
+    recordedAt: new Date().toISOString()
+  };
+
+  session.result = result;
+  recordActivity();
+
+  if (session.kind === "miniQuiz") {
+    const levelState = getLevelState(session.levelId);
+    levelState.quizScores[session.moduleId] = result;
+    state.progress.totalQuizAttempts += 1;
+  }
+
+  if (session.kind === "sessionTest") {
+    const levelState = getLevelState(session.levelId);
+    levelState.sessionTestScores[session.moduleId] = result;
+    state.progress.totalSessionTests += 1;
+
+    if (passed) {
+      levelState.completedModuleIds = unique([...levelState.completedModuleIds, session.moduleId]);
+      moveToNextModule(session.levelId, session.moduleId);
+    }
+  }
+
+  if (session.kind === "levelTest") {
+    const levelState = getLevelState(session.levelId);
+    levelState.levelTest = {
+      attempts: Number(levelState.levelTest?.attempts || 0) + 1,
+      score: percentage,
+      passed
+    };
+    state.progress.totalLevelTests += 1;
+
+    if (passed) {
+      handlePassedLevelTest(session.levelId);
+    }
+  }
+
+  persistState();
+}
+
+function handleAssessmentAction() {
+  const session = state.assessmentSession;
+
+  if (!session) {
+    return;
+  }
+
+  if (session.result) {
+    state.assessmentSession = null;
+    persistState();
+    renderAll();
+    return;
+  }
+
+  const currentAnswer = session.answers[session.currentIndex];
+
+  if (currentAnswer === null || currentAnswer === undefined) {
+    renderStatus("Choose one answer before continuing.", "warning");
+    return;
+  }
+
+  if (!session.checked) {
+    session.checked = true;
+    renderAssessmentPanel();
+    return;
+  }
+
+  if (session.currentIndex === session.questions.length - 1) {
+    storeAssessmentResult();
+    renderAll();
+    return;
+  }
+
+  session.currentIndex += 1;
+  session.checked = false;
+  renderAssessmentPanel();
+}
+
+function getCurrentAssessmentQuestion() {
+  return state.assessmentSession?.questions[state.assessmentSession.currentIndex] || null;
+}
+
+function retakePlacement() {
+  resetPlacementFlow();
+  state.retakeCount += 1;
+  state.activeScreen = "placement";
+  persistState();
+  renderStatus("Placement has been reset. Your profile is still saved.", "success");
+  renderAll();
+}
+
+function saveProfileFromSettings(event) {
+  event.preventDefault();
+
+  const form = event.currentTarget;
+  const formData = new FormData(form);
+  const profile = {
+    studentName: String(formData.get("studentName") || "").trim(),
+    age: Number(formData.get("age")),
+    selfReportedLevel: String(formData.get("selfReportedLevel") || "not-sure"),
+    learningGoal: String(formData.get("learningGoal") || defaultLearningGoal).trim()
+  };
+  const error = validateProfile(profile);
+
+  if (error) {
+    renderStatus(error, "warning");
+    return;
+  }
+
+  state.profile = {
+    studentName: profile.studentName,
+    age: String(profile.age),
+    selfReportedLevel: profile.selfReportedLevel,
+    learningGoal: profile.learningGoal
+  };
+  state.profileReady = true;
+  persistState();
+  renderStatus("Profile updated.", "success");
+  renderAll();
+}
+
+function jumpToCurrentStudyItem() {
+  if (!state.placement || !state.progress) {
+    switchScreen("placement");
+    return;
+  }
+
+  const currentLevel = getCurrentLevel();
+  const currentModule = getCurrentModule(currentLevel?.id);
+
+  if (!currentLevel) {
+    return;
+  }
+
+  state.selectedLevelId = currentLevel.id;
+  state.selectedModuleId = currentModule?.id || currentLevel.modules[0]?.id || null;
+  switchScreen("learn");
+}
+
+function resetApp() {
+  localStorage.removeItem(storageKey);
+  createFreshLocalState();
+  persistState();
+  renderStatus("App data reset. Start again with your learner profile.", "success");
+  renderAll();
 }
 
 function renderShell() {
@@ -658,41 +1172,69 @@ function renderShell() {
   });
 
   elements.navButtons.forEach((button) => {
-    const isActive = button.getAttribute("data-screen-target") === state.activeScreen;
-    button.classList.toggle("active", isActive);
-    button.setAttribute("aria-pressed", String(isActive));
+    button.classList.toggle("active", button.getAttribute("data-screen-target") === state.activeScreen);
   });
 }
 
 function renderHero() {
+  const assignedLevel = getAssignedLevel();
   const currentLevel = getCurrentLevel();
-  const completedCount = state.progress.completedIds.length;
-  const unlockedCount = state.progress.unlockedIds.length;
+  const metrics = buildDashboardMetrics();
+
+  if (!state.profileReady) {
+    elements.heroCard.innerHTML = `
+      <div class="hero-topline">
+        <div>
+          <p class="micro-label">First launch</p>
+          <span class="pill">Profile required</span>
+        </div>
+      </div>
+      <h2>Start with your learner profile.</h2>
+      <p>Enter your name, age, self-reported level if you know it, and your main learning goal. Then the placement test opens automatically.</p>
+      <div class="hero-metrics">
+        <article class="stat-bubble">
+          <span>Age range</span>
+          <strong>14-100</strong>
+        </article>
+        <article class="stat-bubble">
+          <span>Placement</span>
+          <strong>15 questions</strong>
+        </article>
+      </div>
+      <div class="chip-row">
+        <span class="pill">Serious ESL path</span>
+        <span class="pill">No childish shortcuts</span>
+      </div>
+    `;
+    return;
+  }
 
   if (!state.placement) {
     elements.heroCard.innerHTML = `
       <div class="hero-topline">
-        <p class="micro-label">Today route</p>
-        <span class="pill">25-question start</span>
+        <div>
+          <p class="micro-label">Placement next</p>
+          <span class="pill">15-question test</span>
+        </div>
       </div>
-      <h2>${escapeHtml(getDisplayName())}, build your route.</h2>
-      <p>
-        Save your profile, take the short placement quiz, and then move through one unlocked level at a time.
-      </p>
+      <h2>${escapeHtml(getDisplayName())}, complete your placement.</h2>
+      <p>The placement test checks vocabulary, grammar, reading, sentence correction, and sentence building. Your result decides whether you start in Beginner, Intermediate, or Advanced.</p>
       <div class="hero-metrics">
         <article class="stat-bubble">
-          <span>Open now</span>
-          <strong>Level 1</strong>
+          <span>Saved goal</span>
+          <strong>${escapeHtml(state.profile.learningGoal)}</strong>
         </article>
         <article class="stat-bubble">
-          <span>Placement status</span>
-          <strong>${escapeHtml(state.profileReady ? "Ready" : "Locked")}</strong>
+          <span>Self-reported level</span>
+          <strong>${escapeHtml(
+            state.profile.selfReportedLevel === "not-sure" ? "Not sure" : state.profile.selfReportedLevel
+          )}</strong>
         </article>
       </div>
       <div class="chip-row">
-        <span class="pill">English-first lessons</span>
-        <span class="pill">No quiz hints</span>
-        <span class="pill">Step-by-step unlocks</span>
+        <span class="pill">Independent scoring</span>
+        <span class="pill">Quiz hints off</span>
+        <span class="pill">Real-life English</span>
       </div>
     `;
     return;
@@ -700,28 +1242,29 @@ function renderHero() {
 
   elements.heroCard.innerHTML = `
     <div class="hero-topline">
-      <p class="micro-label">Placement result</p>
-      <span class="pill">${escapeHtml(state.placement.stageLabel)}</span>
+      <div>
+        <p class="micro-label">Assigned level</p>
+        <span class="pill">${escapeHtml(assignedLevel?.title || state.placement.assignedLevelLabel)}</span>
+      </div>
     </div>
-    <h2>${escapeHtml(getDisplayName())}, your path is open.</h2>
-    <p>
-      You scored <strong>${escapeHtml(String(state.placement.correctCount))}/${escapeHtml(
-        String(state.placement.totalQuestions)
-      )}</strong> on placement. That shapes pacing inside each level, but the roadmap still unlocks in order.
-    </p>
+    <h2>${escapeHtml(getDisplayName())}, stay consistent.</h2>
+    <p>${escapeHtml(
+      state.placement.recommendation
+    )}</p>
     <div class="hero-metrics">
       <article class="stat-bubble">
-        <span>Current level</span>
-        <strong>${escapeHtml(currentLevel.title)}</strong>
+        <span>Placement score</span>
+        <strong>${escapeHtml(String(state.placement.score))}/${escapeHtml(String(state.placement.totalQuestions))}</strong>
       </article>
       <article class="stat-bubble">
-        <span>Unlocked</span>
-        <strong>${escapeHtml(String(unlockedCount))}/5</strong>
+        <span>Current focus</span>
+        <strong>${escapeHtml(currentLevel?.subtitle || "Study path")}</strong>
       </article>
     </div>
     <div class="chip-row">
-      <span class="pill">${escapeHtml(state.placement.notes[2])}</span>
-      <span class="pill">${escapeHtml(String(completedCount))} completed</span>
+      <span class="pill">${escapeHtml(currentLevel?.practicalContexts?.[0] || "Work")}</span>
+      <span class="pill">${escapeHtml(currentLevel?.practicalContexts?.[1] || "School")}</span>
+      <span class="pill">${escapeHtml(`${metrics.streak}-day streak`)}</span>
     </div>
   `;
 }
@@ -729,35 +1272,54 @@ function renderHero() {
 function renderHome() {
   const metrics = buildDashboardMetrics();
   const currentLevel = getCurrentLevel();
-  const currentStep = getCurrentStep();
+  const currentModule = getCurrentModule();
   const quote = getDailyQuote();
-  const actionConfig = getHomeActionConfig();
-  const summaryCards = [
-    {
-      label: "Current stage",
-      value: state.placement ? state.placement.stageLabel : "Not placed",
-      copy: state.placement ? "Placement is shaping your pace." : "Complete setup to unlock placement."
-    },
-    {
-      label: "Path open",
-      value: `${metrics.unlockedLevels}/${metrics.totalVisibleLevels}`,
-      copy: "Only one level unlocks at a time."
-    },
-    {
-      label: "XP earned",
-      value: String(metrics.xp),
-      copy: "XP grows from placement work and completed mini-steps."
-    },
-    {
-      label: "Next move",
-      value: !state.profileReady ? "Setup" : !state.placement ? "Quiz" : currentLevel.title,
-      copy: !state.profileReady
-        ? "Save profile to unlock the quiz."
-        : !state.placement
-          ? getPlacementProgressCopy()
-          : `${currentStep?.title || "Level focus"} is waiting in ${currentLevel.title}.`
-    }
-  ];
+
+  const summaryCards = state.placement
+    ? [
+        {
+          label: "Assigned level",
+          value: state.placement.assignedLevelLabel,
+          copy: currentLevel?.description || "Your placement result sets the starting dashboard."
+        },
+        {
+          label: "Current session",
+          value: currentModule?.title || "Level test",
+          copy: currentModule?.focus || "Finish the current level test to move forward."
+        },
+        {
+          label: "Average quiz score",
+          value: `${metrics.averageQuiz}%`,
+          copy: "Quiz scores are saved after each mini quiz."
+        },
+        {
+          label: "XP earned",
+          value: String(metrics.xp),
+          copy: "XP grows through placement, quizzes, session tests, and level tests."
+        }
+      ]
+    : [
+        {
+          label: "Profile status",
+          value: state.profileReady ? "Saved" : "Pending",
+          copy: "Your profile must be saved before placement begins."
+        },
+        {
+          label: "Placement score",
+          value: "Pending",
+          copy: "The placement test determines your starting level."
+        },
+        {
+          label: "Levels ready",
+          value: "3",
+          copy: "Beginner, Intermediate, and Advanced are ready after placement."
+        },
+        {
+          label: "App style",
+          value: "Serious ESL",
+          copy: "Short, practical, and professional language practice."
+        }
+      ];
 
   elements.homeSummary.innerHTML = summaryCards
     .map(
@@ -774,41 +1336,45 @@ function renderHome() {
   if (!state.profileReady) {
     elements.todayFocusCard.innerHTML = `
       <article class="focus-panel">
-        <h3>Set up your learner card</h3>
-        <p>Start with your name, age group, country, and main goal. Once that is saved, placement unlocks here in the app.</p>
+        <h3>Build your learner profile</h3>
+        <p>Start with your profile so the placement test can open and the app can assign the right level.</p>
         <div class="action-row">
-          <button id="today-focus-button" class="primary-button" type="button">Open placement</button>
+          <button id="today-focus-button" class="primary-button" type="button">Open profile setup</button>
         </div>
       </article>
     `;
   } else if (!state.placement) {
+    const answeredCount = state.placementAnswers.filter((answer) => answer !== null).length;
+    const percent = Math.round((answeredCount / state.bootstrap.placementQuizQuestions.length) * 100);
     elements.todayFocusCard.innerHTML = `
       <article class="focus-panel">
-        <h3>Finish the placement quiz</h3>
-        <p>${escapeHtml(getPlacementProgressCopy())} Your answers stay independent and hints remain off.</p>
+        <h3>Finish the placement test</h3>
+        <p>${escapeHtml(
+          `You have answered ${answeredCount} of ${state.bootstrap.placementQuizQuestions.length} questions.`
+        )}</p>
         <div class="bar-track">
-          <div class="bar-fill" style="width: ${Math.round(
-            (metrics.answeredCount / state.bootstrap.placementQuizQuestions.length) * 100
-          )}%"></div>
+          <div class="bar-fill" style="width: ${percent}%"></div>
         </div>
         <div class="action-row">
-          <button id="today-focus-button" class="primary-button" type="button">Continue quiz</button>
+          <button id="today-focus-button" class="primary-button" type="button">Continue placement</button>
         </div>
       </article>
     `;
   } else {
+    const currentLevelProgress = getLevelProgress(currentLevel.id);
     elements.todayFocusCard.innerHTML = `
       <article class="focus-panel">
-        <h3>${escapeHtml(currentStep?.subtitle || currentLevel.subtitle)}</h3>
-        <p>${escapeHtml(
-          currentStep?.summary || currentLevel.focus
-        )}</p>
+        <h3>${escapeHtml(currentModule?.title || currentLevel.title)}</h3>
+        <p>${escapeHtml(currentModule?.focus || currentLevel.dashboardFocus)}</p>
         <div class="chip-row">
           <span class="skill-chip">${escapeHtml(currentLevel.title)}</span>
-          <span class="skill-chip">${escapeHtml(currentStep?.title || "Current step")}</span>
+          <span class="skill-chip">${escapeHtml(
+            currentModule?.type === "practice" ? "Practice class" : "Lesson"
+          )}</span>
+          <span class="skill-chip">${escapeHtml(`${currentLevelProgress.completedModules}/${currentLevelProgress.totalModules} sessions complete`)}</span>
         </div>
         <div class="action-row">
-          <button id="today-focus-button" class="primary-button" type="button">Open learn screen</button>
+          <button id="today-focus-button" class="primary-button" type="button">Open current session</button>
         </div>
       </article>
     `;
@@ -818,54 +1384,863 @@ function renderHome() {
     <article class="quote-card">
       <h3>${escapeHtml(quote.source)}</h3>
       <p class="quote-text">"${escapeHtml(quote.text)}"</p>
-      <span class="quote-source">Daily motivation</span>
+      <span class="quote-source">Daily reminder</span>
     </article>
   `;
 
   elements.homeActionPanel.innerHTML = `
     <article class="action-panel">
-      <h3>${escapeHtml(actionConfig.title)}</h3>
-      <p>${escapeHtml(actionConfig.copy)}</p>
-      <button id="home-main-action" class="primary-button" type="button">${escapeHtml(
-        actionConfig.primaryLabel
-      )}</button>
+      <h3>${escapeHtml(
+        !state.profileReady
+          ? "Start your profile"
+          : !state.placement
+            ? "Complete placement"
+            : "Continue learning"
+      )}</h3>
+      <p>${escapeHtml(
+        !state.profileReady
+          ? "Your first step is a saved profile."
+          : !state.placement
+            ? "Placement assigns the right level and unlocks the dashboard."
+            : "Open your next module, practice class, quiz, or level test."
+      )}</p>
+      <button id="home-main-action" class="primary-button" type="button">${
+        !state.profileReady
+          ? "Open placement screen"
+          : !state.placement
+            ? "Continue placement"
+            : "Open study plan"
+      }</button>
       <div class="action-row">
-        <button id="home-secondary-action" class="secondary-button" type="button">${escapeHtml(
-          actionConfig.secondaryLabel
-        )}</button>
-        ${
-          state.preferences.editMode
-            ? '<button id="home-edit-action" class="secondary-button editable-callout" type="button">Edit learner</button>'
-            : ""
-        }
+        <button id="home-secondary-action" class="secondary-button" type="button">${
+          state.placement ? "View progress" : "Review profile"
+        }</button>
       </div>
     </article>
   `;
 
   document.querySelector("#today-focus-button")?.addEventListener("click", () => {
-    switchScreen(state.placement ? "learn" : "placement", { focusLearnPath: true });
+    if (!state.profileReady || !state.placement) {
+      switchScreen("placement");
+      return;
+    }
+
+    jumpToCurrentStudyItem();
   });
 
   document.querySelector("#home-main-action")?.addEventListener("click", () => {
-    switchScreen(actionConfig.primaryScreen, { focusLearnPath: actionConfig.primaryScreen === "learn" });
+    if (!state.profileReady || !state.placement) {
+      switchScreen("placement");
+      return;
+    }
+
+    jumpToCurrentStudyItem();
   });
 
   document.querySelector("#home-secondary-action")?.addEventListener("click", () => {
-    switchScreen(actionConfig.secondaryScreen, { focusLearnPath: actionConfig.secondaryScreen === "learn" });
+    switchScreen(state.placement ? "progress" : "profile");
+  });
+}
+
+function renderPlacementIntroCard() {
+  const answeredCount = state.placementAnswers.filter((answer) => answer !== null).length;
+  const total = state.bootstrap.placementQuizQuestions.length;
+  const percent = Math.round((answeredCount / total) * 100);
+
+  return `
+    <article class="quiz-summary">
+      <div class="mini-row">
+        <h3>Placement overview</h3>
+        <span class="mode-pill">${answeredCount}/${total} answered</span>
+      </div>
+      <p class="lesson-copy">The placement test has 15 questions that move from easier to more demanding English. It checks vocabulary, grammar, reading comprehension, sentence correction, and sentence building.</p>
+      <div class="bar-track">
+        <div class="bar-fill" style="width: ${percent}%"></div>
+      </div>
+      <div class="chip-row">
+        <span class="skill-chip">0-5 Beginner</span>
+        <span class="skill-chip">6-10 Intermediate</span>
+        <span class="skill-chip">11-15 Advanced</span>
+      </div>
+    </article>
+  `;
+}
+
+function renderPlacementResultCard() {
+  const assignedLevel = getAssignedLevel();
+
+  elements.quizCounter.textContent = `${state.placement.score}/${state.placement.totalQuestions}`;
+  elements.quizPanel.innerHTML = `
+    <article class="quiz-summary placement-result-card">
+      <div class="section-heading">
+        <div>
+          <p class="micro-label">Assigned level</p>
+          <h2>${escapeHtml(state.placement.assignedLevelLabel)}</h2>
+        </div>
+        <span class="mode-pill">${escapeHtml(String(state.placement.percentage))}%</span>
+      </div>
+      <p>${escapeHtml(state.placement.recommendation)}</p>
+      <div class="summary-grid">
+        <article class="summary-card">
+          <span>Placement score</span>
+          <strong>${escapeHtml(String(state.placement.score))}/${escapeHtml(String(state.placement.totalQuestions))}</strong>
+          <p>Scored across vocabulary, grammar, reading, correction, and sentence building.</p>
+        </article>
+        <article class="summary-card">
+          <span>Starting dashboard</span>
+          <strong>${escapeHtml(assignedLevel?.title || state.placement.assignedLevelLabel)}</strong>
+          <p>${escapeHtml(assignedLevel?.dashboardFocus || "Your current dashboard is now ready.")}</p>
+        </article>
+      </div>
+      <ul class="mini-list">
+        ${state.placement.notes.map((note) => `<li>${escapeHtml(note)}</li>`).join("")}
+      </ul>
+      <div class="action-row">
+        <button id="placement-result-button" class="primary-button" type="button">Open dashboard</button>
+        <button id="placement-retake-button" class="secondary-button" type="button">Retake placement</button>
+      </div>
+    </article>
+  `;
+
+  document.querySelector("#placement-result-button")?.addEventListener("click", handlePlacementAction);
+  document.querySelector("#placement-retake-button")?.addEventListener("click", retakePlacement);
+}
+
+function renderPlacementQuestionCard() {
+  const question = state.bootstrap.placementQuizQuestions[state.placementIndex];
+  const selectedAnswer = state.placementAnswers[state.placementIndex];
+  const feedbackMessage = state.placementChecked
+    ? selectedAnswer === question.correctOption
+      ? "Correct. Keep going."
+      : "Not quite. Review the explanation, then continue."
+    : "Serious placement uses independent answers. No hints are shown.";
+  const feedbackTone = state.placementChecked
+    ? selectedAnswer === question.correctOption
+      ? "correct"
+      : "wrong"
+    : "";
+  const actionLabel = state.placementChecked
+    ? state.placementIndex === state.bootstrap.placementQuizQuestions.length - 1
+      ? "See result"
+      : "Next question"
+    : "Check answer";
+
+  elements.quizCounter.textContent = `${state.placementIndex + 1}/${state.bootstrap.placementQuizQuestions.length}`;
+  elements.quizPanel.innerHTML = `
+    ${renderPlacementIntroCard()}
+    <article class="quiz-card">
+      <div class="mini-row">
+        <p class="micro-label">${escapeHtml(question.skill)}</p>
+        <span class="mode-pill">${escapeHtml(question.difficulty)}</span>
+      </div>
+      <h3 class="quiz-prompt">${escapeHtml(question.prompt)}</h3>
+      <div class="answer-grid">
+        ${question.options
+          .map((option, index) => {
+            const selected = selectedAnswer === index ? "selected" : "";
+            const checked =
+              state.placementChecked && index === question.correctOption
+                ? "correct"
+                : state.placementChecked && selectedAnswer === index && index !== question.correctOption
+                  ? "wrong"
+                  : "";
+
+            return `
+              <button class="answer-button ${selected} ${checked}" data-placement-option="${index}" type="button" ${
+                state.placementChecked ? "disabled" : ""
+              }>
+                <span class="answer-index">${index + 1}</span>
+                <span>${escapeHtml(option)}</span>
+              </button>
+            `;
+          })
+          .join("")}
+      </div>
+      <div class="feedback-box ${feedbackTone}">
+        <strong>${escapeHtml(feedbackMessage)}</strong>
+        <p>${escapeHtml(
+          state.placementChecked ? question.explanation : "Answer independently, then check your response."
+        )}</p>
+      </div>
+      <div class="quiz-nav">
+        <button id="placement-back-button" class="secondary-button" type="button" ${
+          state.placementIndex === 0 || state.placementChecked ? "disabled" : ""
+        }>Back</button>
+        <button id="placement-action-button" class="primary-button" type="button" ${
+          selectedAnswer === null || selectedAnswer === undefined ? "disabled" : ""
+        }>${escapeHtml(actionLabel)}</button>
+      </div>
+    </article>
+  `;
+
+  elements.quizPanel.querySelectorAll("[data-placement-option]").forEach((button) => {
+    button.addEventListener("click", () => {
+      choosePlacementAnswer(Number(button.getAttribute("data-placement-option")));
+    });
   });
 
-  document.querySelector("#home-edit-action")?.addEventListener("click", () => {
-    switchScreen("placement");
+  document.querySelector("#placement-back-button")?.addEventListener("click", () => {
+    if (state.placementIndex > 0 && !state.placementChecked) {
+      state.placementIndex -= 1;
+      persistState();
+      renderPlacementScreen();
+    }
   });
+
+  document.querySelector("#placement-action-button")?.addEventListener("click", handlePlacementAction);
+}
+
+function renderPlacementCompletedSummary() {
+  elements.quizCounter.textContent = `${state.placement.score}/${state.placement.totalQuestions}`;
+  elements.quizPanel.innerHTML = `
+    <article class="quiz-summary">
+      <div class="section-heading">
+        <div>
+          <p class="micro-label">Placement on file</p>
+          <h2>${escapeHtml(state.placement.assignedLevelLabel)}</h2>
+        </div>
+        <span class="mode-pill">${escapeHtml(String(state.placement.percentage))}%</span>
+      </div>
+      <p>${escapeHtml(state.placement.recommendation)}</p>
+      <div class="chip-row">
+        <span class="skill-chip">Retakes: ${escapeHtml(String(state.retakeCount))}</span>
+        <span class="skill-chip">Assigned level: ${escapeHtml(state.placement.assignedLevelLabel)}</span>
+      </div>
+      <div class="action-row">
+        <button id="open-dashboard-from-placement" class="primary-button" type="button">Open dashboard</button>
+        <button id="retake-placement-from-placement" class="secondary-button" type="button">Retake placement</button>
+      </div>
+    </article>
+  `;
+
+  document.querySelector("#open-dashboard-from-placement")?.addEventListener("click", () => {
+    switchScreen("home");
+  });
+  document.querySelector("#retake-placement-from-placement")?.addEventListener("click", retakePlacement);
+}
+
+function renderPlacementScreen() {
+  syncForm();
+
+  if (!state.profileReady) {
+    elements.quizCounter.textContent = "Locked";
+    elements.quizPanel.innerHTML = `
+      ${renderPlacementIntroCard()}
+      <article class="locked-card">
+        <div class="mini-row">
+          <h3>Profile required</h3>
+          <span class="mode-pill">Step 1</span>
+        </div>
+        <p>Enter your name, age, self-reported level if you know it, and your main learning goal. The placement test will unlock immediately after that.</p>
+      </article>
+    `;
+    return;
+  }
+
+  if (state.showPlacementResult && state.placement) {
+    renderPlacementResultCard();
+    return;
+  }
+
+  if (state.placement) {
+    renderPlacementCompletedSummary();
+    return;
+  }
+
+  renderPlacementQuestionCard();
+}
+
+function renderLearnRail() {
+  if (!state.placement || !state.progress) {
+    elements.learnRail.innerHTML = `
+      <article class="learn-banner-card">
+        <div class="learn-banner-copy">
+          <p class="micro-label">Study path locked</p>
+          <h2>Placement must be completed first.</h2>
+          <p>The study plan opens after the 15-question placement test assigns Beginner, Intermediate, or Advanced.</p>
+        </div>
+      </article>
+    `;
+    return;
+  }
+
+  const metrics = buildDashboardMetrics();
+  const currentLevel = getCurrentLevel();
+  const currentModule = getCurrentModule();
+  const currentProgress = getLevelProgress(currentLevel.id);
+
+  elements.learnRail.innerHTML = `
+    <article class="learn-banner-card">
+      <div class="learn-banner-copy">
+        <p class="micro-label">Current learning route</p>
+        <h2>${escapeHtml(currentLevel.title)}: ${escapeHtml(currentLevel.subtitle)}</h2>
+        <p>${escapeHtml(currentLevel.dashboardFocus)}</p>
+      </div>
+      <div class="chip-row">
+        <span class="pill">${escapeHtml(currentModule?.title || "Level test next")}</span>
+        <span class="pill">${escapeHtml(`${currentProgress.completedModules}/${currentProgress.totalModules} sessions complete`)}</span>
+        <span class="pill">${escapeHtml(`${metrics.xp} XP`)}</span>
+      </div>
+    </article>
+
+    <div class="learn-rail-grid">
+      <article class="learn-rail-card accent">
+        <span>Assigned level</span>
+        <strong>${escapeHtml(state.placement.assignedLevelLabel)}</strong>
+        <p>${escapeHtml(state.placement.notes[1] || currentLevel.description)}</p>
+      </article>
+      <article class="learn-rail-card navy">
+        <span>Current session</span>
+        <strong>${escapeHtml(currentModule?.type === "practice" ? "Practice class" : "Lesson")}</strong>
+        <p>${escapeHtml(currentModule?.title || "End-of-level test")}</p>
+      </article>
+      <article class="learn-rail-card mint">
+        <span>Level progress</span>
+        <strong>${escapeHtml(String(currentProgress.modulePercent))}%</strong>
+        <p>${escapeHtml(`${currentProgress.completedModules}/${currentProgress.totalModules} required sessions finished`)}</p>
+      </article>
+      <article class="learn-rail-card sun">
+        <span>Progress rule</span>
+        <strong>70% to pass</strong>
+        <p>End-of-session tests and level tests need at least 70% to advance.</p>
+      </article>
+    </div>
+  `;
+}
+
+function getModuleResultSummary(levelId, moduleId) {
+  const levelState = getLevelState(levelId);
+  const quiz = levelState?.quizScores?.[moduleId] || null;
+  const sessionTest = levelState?.sessionTestScores?.[moduleId] || null;
+
+  return { quiz, sessionTest };
+}
+
+function renderLevels() {
+  if (!state.placement || !state.progress) {
+    elements.levelsList.innerHTML = `
+      <article class="locked-card">
+        <h3>Study plan locked</h3>
+        <p>Complete placement to unlock level-based lessons, practice classes, quizzes, and level tests.</p>
+      </article>
+    `;
+    return;
+  }
+
+  const selectedLevel = getSelectedLevel();
+
+  elements.levelsList.innerHTML = getLevels()
+    .map((level) => {
+      const levelStatus = getLevelStatus(level.id);
+      const progress = getLevelProgress(level.id);
+      const selected = selectedLevel?.id === level.id ? "selected" : "";
+      const levelTestStatus = getLevelTestStatus(level.id);
+
+      return `
+        <article class="study-level-card ${escapeHtml(levelStatus)} ${selected}">
+          <button class="study-level-header" data-level-id="${escapeHtml(level.id)}" type="button">
+            <div>
+              <p class="micro-label">${escapeHtml(level.title)}</p>
+              <h3>${escapeHtml(level.subtitle)}</h3>
+            </div>
+            <span class="status-badge">${escapeHtml(
+              levelStatus === "credited"
+                ? "Placement credited"
+                : levelStatus === "current"
+                  ? "Current"
+                  : levelStatus === "completed"
+                    ? "Completed"
+                    : levelStatus === "open"
+                      ? "Open"
+                      : "Locked"
+            )}</span>
+          </button>
+          <p class="level-text">${escapeHtml(level.description)}</p>
+          <div class="bar-track compact">
+            <div class="bar-fill" style="width: ${progress.modulePercent}%"></div>
+          </div>
+          <p class="caption">${escapeHtml(`${progress.completedModules}/${progress.totalModules} sessions complete`)}</p>
+          ${
+            selectedLevel?.id === level.id
+              ? `
+                <div class="module-stack">
+                  ${level.modules
+                    .map((module) => {
+                      const moduleStatus = getModuleStatus(level.id, module.id);
+                      return `
+                        <button class="module-item ${escapeHtml(moduleStatus)}" data-module-id="${escapeHtml(
+                          module.id
+                        )}" data-level-id="${escapeHtml(level.id)}" type="button" ${
+                          moduleStatus === "locked" ? "disabled" : ""
+                        }>
+                          <span class="module-item-top">
+                            <strong>${escapeHtml(module.type === "practice" ? "Practice class" : "Lesson")}</strong>
+                            <span class="mode-pill">${escapeHtml(module.duration)}</span>
+                          </span>
+                          <span class="module-item-title">${escapeHtml(module.title)}</span>
+                          <span class="module-item-copy">${escapeHtml(module.focus)}</span>
+                        </button>
+                      `;
+                    })
+                    .join("")}
+                  <button class="module-item level-test-item ${escapeHtml(levelTestStatus)}" data-level-test-id="${escapeHtml(
+                    level.id
+                  )}" type="button" ${levelTestStatus === "locked" ? "disabled" : ""}>
+                    <span class="module-item-top">
+                      <strong>Level test</strong>
+                      <span class="mode-pill">${escapeHtml(String(level.levelTest.questions.length))} questions</span>
+                    </span>
+                    <span class="module-item-title">${escapeHtml(level.levelTest.title)}</span>
+                    <span class="module-item-copy">${
+                      levelTestStatus === "passed"
+                        ? "Passed. This level is complete."
+                        : levelTestStatus === "open"
+                          ? "Unlocked. Score 70% or higher to move to the next level."
+                          : "Complete every session test first."
+                    }</span>
+                  </button>
+                </div>
+              `
+              : ""
+          }
+        </article>
+      `;
+    })
+    .join("");
+
+  elements.levelsList.querySelectorAll("[data-level-id]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const levelId = button.getAttribute("data-level-id");
+      if (!levelId || getLevelStatus(levelId) === "locked") {
+        return;
+      }
+
+      state.selectedLevelId = levelId;
+      state.selectedModuleId = getCurrentModule(levelId)?.id || getLevelById(levelId)?.modules[0]?.id || null;
+      state.assessmentSession = null;
+      persistState();
+      renderAll();
+    });
+  });
+
+  elements.levelsList.querySelectorAll("[data-module-id]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const levelId = button.getAttribute("data-level-id");
+      const moduleId = button.getAttribute("data-module-id");
+
+      if (!levelId || !moduleId || getModuleStatus(levelId, moduleId) === "locked") {
+        return;
+      }
+
+      state.selectedLevelId = levelId;
+      state.selectedModuleId = moduleId;
+      state.assessmentSession = null;
+      persistState();
+      renderAll();
+    });
+  });
+
+  elements.levelsList.querySelectorAll("[data-level-test-id]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const levelId = button.getAttribute("data-level-test-id");
+
+      if (!levelId || getLevelTestStatus(levelId) === "locked") {
+        return;
+      }
+
+      startAssessment(levelId, null, "levelTest");
+    });
+  });
+}
+
+function renderAssessmentPanel() {
+  const session = state.assessmentSession;
+
+  if (!session) {
+    return;
+  }
+
+  if (session.result) {
+    const level = getLevelById(session.levelId);
+    const module = session.moduleId ? getModuleById(session.levelId, session.moduleId) : null;
+    const weakQuestions = session.questions
+      .filter((question, index) => session.answers[index] !== question.correctIndex)
+      .map((question) => question.prompt);
+
+    elements.levelFocus.innerHTML = `
+      <section class="focus-card unit-banner-card">
+        <div class="focus-stack">
+          <div class="mini-row">
+            <p class="micro-label">${escapeHtml(session.title)}</p>
+            <span class="mode-pill inverse">${escapeHtml(String(session.result.percentage))}%</span>
+          </div>
+          <h3 class="focus-title">${escapeHtml(session.result.passed ? "Assessment passed" : "Assessment needs review")}</h3>
+          <p class="focus-copy">${
+            session.kind === "levelTest"
+              ? session.result.passed
+                ? "This level is complete. The next level is now open if one exists."
+                : "Review the weaker areas below, then try the level test again."
+              : session.result.passed
+                ? "This session is saved as complete."
+                : "Review the session and retry the test when you are ready."
+          }</p>
+          <div class="unit-meta-row">
+            <span class="unit-meta-pill">${escapeHtml(String(session.result.score))}/${escapeHtml(String(session.result.total))} correct</span>
+            <span class="unit-meta-pill">Pass mark ${escapeHtml(String(session.passScore))}%</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="module-card">
+        <div class="mini-row">
+          <h3>Answer review</h3>
+          <span class="mode-pill">${escapeHtml(level?.title || module?.title || session.title)}</span>
+        </div>
+        <div class="results-list">
+          ${session.questions
+            .map((question, index) => {
+              const userAnswer = question.options[session.answers[index]] || "No answer";
+              const correctAnswer = question.options[question.correctIndex];
+              const correct = session.answers[index] === question.correctIndex;
+
+              return `
+                <article class="result-item ${correct ? "correct" : "wrong"}">
+                  <strong>${escapeHtml(`Question ${index + 1}`)}</strong>
+                  <p>${escapeHtml(question.prompt)}</p>
+                  <p><span class="result-label">Your answer:</span> ${escapeHtml(userAnswer)}</p>
+                  <p><span class="result-label">Correct answer:</span> ${escapeHtml(correctAnswer)}</p>
+                  <p>${escapeHtml(question.feedback)}</p>
+                </article>
+              `;
+            })
+            .join("")}
+        </div>
+        ${
+          weakQuestions.length
+            ? `
+              <div class="review-note">
+                <strong>Recommended review</strong>
+                <p>${escapeHtml(
+                  session.kind === "levelTest"
+                    ? `Review ${weakQuestions.length} weaker questions before trying the level test again.`
+                    : "Review the session explanation, examples, and guided practice before retaking the test."
+                )}</p>
+              </div>
+            `
+            : ""
+        }
+        <div class="action-row">
+          <button id="assessment-return-button" class="primary-button" type="button">Return to study</button>
+          ${
+            !session.result.passed
+              ? '<button id="assessment-retry-button" class="secondary-button" type="button">Retry this assessment</button>'
+              : ""
+          }
+        </div>
+      </section>
+    `;
+
+    document.querySelector("#assessment-return-button")?.addEventListener("click", () => {
+      state.assessmentSession = null;
+      persistState();
+      renderAll();
+    });
+
+    document.querySelector("#assessment-retry-button")?.addEventListener("click", () => {
+      const retrySession = createAssessmentSession(session.levelId, session.moduleId, session.kind);
+      state.assessmentSession = retrySession;
+      renderAll();
+    });
+
+    return;
+  }
+
+  const question = getCurrentAssessmentQuestion();
+  const selectedAnswer = session.answers[session.currentIndex];
+  const isCorrect = selectedAnswer === question.correctIndex;
+  const feedbackTone = session.checked ? (isCorrect ? "correct" : "wrong") : "";
+  const actionLabel = session.checked
+    ? session.currentIndex === session.questions.length - 1
+      ? "Finish assessment"
+      : "Next question"
+    : "Check answer";
+
+  elements.levelFocus.innerHTML = `
+    <section class="focus-card unit-banner-card">
+      <div class="focus-stack">
+        <div class="mini-row">
+          <p class="micro-label">${escapeHtml(session.kind === "miniQuiz" ? "Mini quiz" : session.kind === "sessionTest" ? "Session test" : "Level test")}</p>
+          <span class="mode-pill inverse">${escapeHtml(String(session.currentIndex + 1))}/${escapeHtml(String(session.questions.length))}</span>
+        </div>
+        <h3 class="focus-title">${escapeHtml(session.title)}</h3>
+        <p class="focus-copy">Answer independently. Feedback appears after you check each answer, and a full review appears at the end.</p>
+      </div>
+    </section>
+
+    <article class="quiz-card">
+      <div class="mini-row">
+        <p class="micro-label">${escapeHtml(question.skill)}</p>
+        <span class="mode-pill">Pass mark ${escapeHtml(String(session.passScore))}%</span>
+      </div>
+      <h3 class="quiz-prompt">${escapeHtml(question.prompt)}</h3>
+      <div class="answer-grid">
+        ${question.options
+          .map((option, index) => {
+            const selected = selectedAnswer === index ? "selected" : "";
+            const checked =
+              session.checked && index === question.correctIndex
+                ? "correct"
+                : session.checked && selectedAnswer === index && index !== question.correctIndex
+                  ? "wrong"
+                  : "";
+            return `
+              <button class="answer-button ${selected} ${checked}" data-assessment-option="${index}" type="button" ${
+                session.checked ? "disabled" : ""
+              }>
+                <span class="answer-index">${index + 1}</span>
+                <span>${escapeHtml(option)}</span>
+              </button>
+            `;
+          })
+          .join("")}
+      </div>
+      <div class="feedback-box ${feedbackTone}">
+        <strong>${escapeHtml(
+          session.checked
+            ? isCorrect
+              ? "Correct."
+              : "Review the correct answer."
+            : "Check your answer when you are ready."
+        )}</strong>
+        <p>${escapeHtml(session.checked ? question.feedback : "No hints are shown during quizzes or tests.")}</p>
+      </div>
+      <div class="quiz-nav">
+        <button id="assessment-exit-button" class="secondary-button" type="button">Exit</button>
+        <button id="assessment-action-button" class="primary-button" type="button" ${
+          selectedAnswer === null || selectedAnswer === undefined ? "disabled" : ""
+        }>${escapeHtml(actionLabel)}</button>
+      </div>
+    </article>
+  `;
+
+  elements.levelFocus.querySelectorAll("[data-assessment-option]").forEach((button) => {
+    button.addEventListener("click", () => {
+      chooseAssessmentAnswer(Number(button.getAttribute("data-assessment-option")));
+    });
+  });
+
+  document.querySelector("#assessment-exit-button")?.addEventListener("click", () => {
+    state.assessmentSession = null;
+    renderAll();
+  });
+  document.querySelector("#assessment-action-button")?.addEventListener("click", handleAssessmentAction);
+}
+
+function renderModuleDetail() {
+  const level = getSelectedLevel();
+  const module = getSelectedModule();
+
+  if (!level || !module) {
+    elements.levelFocus.innerHTML = `
+      <article class="locked-card">
+        <h3>No study item selected</h3>
+        <p>Select an unlocked lesson or practice class from the current level plan.</p>
+      </article>
+    `;
+    return;
+  }
+
+  const levelState = getLevelState(level.id);
+  const status = getModuleStatus(level.id, module.id);
+  const results = getModuleResultSummary(level.id, module.id);
+  const sessionTestUnlocked = Boolean(results.quiz);
+  const levelTestStatus = getLevelTestStatus(level.id);
+
+  elements.levelFocus.innerHTML = `
+    <section class="focus-card unit-banner-card">
+      <div class="focus-stack">
+        <div class="mini-row">
+          <p class="micro-label">${escapeHtml(module.type === "practice" ? "Practice class" : "Lesson")}</p>
+          <span class="mode-pill inverse">${escapeHtml(module.duration)}</span>
+        </div>
+        <h3 class="focus-title">${escapeHtml(module.title)}</h3>
+        <p class="focus-copy">${escapeHtml(module.focus)}</p>
+        <div class="unit-meta-row">
+          <span class="unit-meta-pill">${escapeHtml(level.title)}</span>
+          <span class="unit-meta-pill">${escapeHtml(
+            status === "completed" ? "Session passed" : status === "current" ? "Current session" : "Available"
+          )}</span>
+        </div>
+        <div class="skill-row">
+          ${module.practicalSituations.map((item) => `<span class="skill-chip">${escapeHtml(item)}</span>`).join("")}
+        </div>
+      </div>
+    </section>
+
+    <section class="module-card module-detail-card">
+      <div class="section-heading">
+        <div>
+          <p class="micro-label">Short explanation</p>
+          <h2>${escapeHtml(module.title)}</h2>
+        </div>
+      </div>
+      <p class="lesson-copy">${escapeHtml(module.explanation)}</p>
+      <div class="detail-grid">
+        <article class="detail-column">
+          <h3>Real examples</h3>
+          <ul class="mini-list">
+            ${module.examples.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
+          </ul>
+        </article>
+        <article class="detail-column">
+          <h3>Guided practice</h3>
+          <ul class="mini-list">
+            ${module.guidedPractice
+              .map(
+                (item) => `<li><strong>${escapeHtml(item.prompt)}</strong><br />${escapeHtml(
+                  item.coaching
+                )}</li>`
+              )
+              .join("")}
+          </ul>
+        </article>
+      </div>
+      <article class="practice-panel">
+        <h3>User practice</h3>
+        <ul class="mini-list">
+          ${module.userPractice
+            .map(
+              (item) => `<li><strong>${escapeHtml(item.prompt)}</strong><br />${escapeHtml(
+                item.selfCheck
+              )}</li>`
+            )
+            .join("")}
+        </ul>
+      </article>
+      <div class="assessment-grid">
+        <article class="setting-card">
+          <h3>Mini quiz</h3>
+          <p>5 questions with stored score, correct answers, and feedback.</p>
+          <p class="caption">${
+            results.quiz
+              ? `Last score: ${results.quiz.score}/${results.quiz.total} (${results.quiz.percentage}%)`
+              : "Not taken yet."
+          }</p>
+          <button id="open-mini-quiz-button" class="primary-button" type="button">Open mini quiz</button>
+        </article>
+        <article class="setting-card">
+          <h3>End-of-session test</h3>
+          <p>5 questions. Score 70% or higher to complete this session and unlock the next one.</p>
+          <p class="caption">${
+            results.sessionTest
+              ? `Last score: ${results.sessionTest.score}/${results.sessionTest.total} (${results.sessionTest.percentage}%)`
+              : sessionTestUnlocked
+                ? "Ready to take."
+                : "Unlocks after the mini quiz."
+          }</p>
+          <button id="open-session-test-button" class="secondary-button" type="button" ${
+            sessionTestUnlocked ? "" : "disabled"
+          }>Open end-of-session test</button>
+        </article>
+      </div>
+      ${
+        isLevelTestUnlocked(level.id)
+          ? `
+            <article class="review-note">
+              <strong>Level test ready</strong>
+              <p>${
+                levelTestStatus === "passed"
+                  ? "This level test is already passed."
+                  : "Every session is complete. You can now take the level test from the left column."
+              }</p>
+            </article>
+          `
+          : ""
+      }
+    </section>
+  `;
+
+  document.querySelector("#open-mini-quiz-button")?.addEventListener("click", () => {
+    startAssessment(level.id, module.id, "miniQuiz");
+  });
+  document.querySelector("#open-session-test-button")?.addEventListener("click", () => {
+    startAssessment(level.id, module.id, "sessionTest");
+  });
+}
+
+function renderLearnScreen() {
+  renderLearnRail();
+  renderLevels();
+
+  if (state.assessmentSession) {
+    renderAssessmentPanel();
+    return;
+  }
+
+  renderModuleDetail();
+}
+
+function buildQuestItems() {
+  const currentLevel = getCurrentLevel();
+  const currentModule = getCurrentModule();
+  const currentProgress = currentLevel ? getLevelProgress(currentLevel.id) : { completedModules: 0, totalModules: 0 };
+
+  return [
+    {
+      title: "Save your profile",
+      current: state.profileReady ? 1 : 0,
+      total: 1,
+      copy: "Complete your learner profile once so the app can keep your progress."
+    },
+    {
+      title: "Finish placement",
+      current: state.placement ? 15 : state.placementAnswers.filter((answer) => answer !== null).length,
+      total: 15,
+      copy: "Placement assigns Beginner, Intermediate, or Advanced."
+    },
+    {
+      title: "Complete current sessions",
+      current: currentProgress.completedModules,
+      total: currentProgress.totalModules,
+      copy: currentModule ? `Your current study item is ${currentModule.title}.` : "Current level is waiting."
+    },
+    {
+      title: "Pass the next level test",
+      current: currentLevel && getLevelTestStatus(currentLevel.id) === "passed" ? 1 : 0,
+      total: 1,
+      copy: "Level tests need 70% or higher to unlock the next level."
+    }
+  ];
 }
 
 function renderProgressScreen() {
   const metrics = buildDashboardMetrics();
-  const currentLevel = getCurrentLevel();
-  const currentStep = getCurrentStep();
-  const scorePercent = state.placement
-    ? Math.round((state.placement.correctCount / state.placement.totalQuestions) * 100)
-    : Math.round((metrics.answeredCount / state.bootstrap.placementQuizQuestions.length) * 100);
+  const assignedLevel = getAssignedLevel();
+  const levelSummaries = getLevels()
+    .map((level) => {
+      const progress = getLevelProgress(level.id);
+      const testStatus = getLevelTestStatus(level.id);
+
+      return `
+        <article class="setting-card">
+          <div class="section-heading">
+            <div>
+              <p class="micro-label">${escapeHtml(level.title)}</p>
+              <h2>${escapeHtml(level.subtitle)}</h2>
+            </div>
+            <span class="mode-pill">${escapeHtml(
+              testStatus === "passed" ? "Passed" : testStatus === "open" ? "Ready" : getLevelStatus(level.id)
+            )}</span>
+          </div>
+          <p>${escapeHtml(level.dashboardFocus)}</p>
+          <div class="bar-track compact">
+            <div class="bar-fill" style="width: ${progress.modulePercent}%"></div>
+          </div>
+          <p class="caption">${escapeHtml(`${progress.completedModules}/${progress.totalModules} sessions complete`)}</p>
+        </article>
+      `;
+    })
+    .join("");
 
   elements.progressHud.innerHTML = `
     <article class="progress-chip accent">
@@ -873,23 +2248,22 @@ function renderProgressScreen() {
       <span>Total XP</span>
     </article>
     <article class="progress-chip navy">
-      <strong>${escapeHtml(String(metrics.completedSteps))}</strong>
-      <span>Mini-steps done</span>
+      <strong>${escapeHtml(String(metrics.completedModules))}</strong>
+      <span>Completed sessions</span>
     </article>
     <article class="progress-chip mint">
-      <strong>${escapeHtml(String(metrics.unlockedLevels))}/${escapeHtml(String(metrics.totalVisibleLevels))}</strong>
-      <span>Levels open</span>
+      <strong>${escapeHtml(String(metrics.averageQuiz))}%</strong>
+      <span>Average quiz score</span>
     </article>
     <article class="progress-chip sun">
-      <strong>${escapeHtml(String(scorePercent))}%</strong>
-      <span>Placement pace</span>
+      <strong>${escapeHtml(String(metrics.streak))}</strong>
+      <span>Current streak</span>
     </article>
   `;
 
   elements.questPanel.innerHTML = buildQuestItems()
     .map((quest) => {
-      const percent = Math.max(0, Math.min(100, Math.round((quest.current / quest.total) * 100)));
-
+      const percent = quest.total ? Math.round((quest.current / quest.total) * 100) : 0;
       return `
         <article class="quest-card">
           <div class="quest-topline">
@@ -910,764 +2284,202 @@ function renderProgressScreen() {
       <article class="setting-card">
         <div class="section-heading">
           <div>
-            <p class="micro-label">Current route</p>
-            <h2>${escapeHtml(currentLevel.title)}</h2>
+            <p class="micro-label">Assigned route</p>
+            <h2>${escapeHtml(assignedLevel?.title || "Pending")}</h2>
           </div>
         </div>
         <div class="insight-list">
           <div class="insight-item">
-            <strong>Next live step</strong>
-            <p>${escapeHtml(currentStep?.subtitle || "Finish placement to open the live lesson path.")}</p>
+            <strong>Current dashboard reason</strong>
+            <p>${escapeHtml(state.placement?.recommendation || "Finish placement to get your assigned route.")}</p>
           </div>
           <div class="insight-item">
-            <strong>Mastery target</strong>
-            <p>${escapeHtml(currentLevel.masteryTarget)}</p>
+            <strong>Retake count</strong>
+            <p>${escapeHtml(String(state.retakeCount))}</p>
           </div>
         </div>
       </article>
-
       <article class="setting-card">
         <div class="section-heading">
           <div>
-            <p class="micro-label">Placement</p>
-            <h2>${escapeHtml(state.placement?.stageLabel || "Pending")}</h2>
+            <p class="micro-label">Assessment policy</p>
+            <h2>Independent checks</h2>
           </div>
         </div>
         <div class="insight-list">
           <div class="insight-item">
-            <strong>Independent quiz policy</strong>
-            <p>Placement, quizzes, and tests all keep hints turned off.</p>
+            <strong>Mini quizzes</strong>
+            <p>5 questions with saved scores, correct answers, and simple feedback.</p>
           </div>
           <div class="insight-item">
-            <strong>Current summary</strong>
-            <p>${escapeHtml(state.placement?.notes[1] || "Complete placement to get your support summary.")}</p>
+            <strong>Session tests and level tests</strong>
+            <p>Passing score is 70% or higher. If you do not pass, the app recommends review.</p>
           </div>
         </div>
       </article>
     </div>
+    <section class="module-card">
+      <div class="section-heading">
+        <div>
+          <p class="micro-label">Level progress</p>
+          <h2>All levels</h2>
+        </div>
+      </div>
+      <div class="screen-grid progress-grid">
+        ${levelSummaries}
+      </div>
+    </section>
   `;
 }
 
 function renderProfileScreen() {
-  const profile = state.profile || {};
-  const placementNotes = state.placement?.notes || [];
+  const assignedLevel = getAssignedLevel();
 
   elements.profilePanel.innerHTML = `
     <div class="screen-grid profile-grid">
       <section class="module-card profile-card">
         <div class="section-heading">
           <div>
-            <p class="micro-label">Learner</p>
-            <h2>${escapeHtml(profile.studentName || "Learner profile")}</h2>
+            <p class="micro-label">Learner profile</p>
+            <h2>${escapeHtml(state.profile.studentName || "Your profile")}</h2>
           </div>
-          <span class="mode-pill">${escapeHtml(state.placement?.stageLabel || "Starter setup")}</span>
+          <span class="mode-pill">${escapeHtml(assignedLevel?.title || "Placement pending")}</span>
         </div>
-
-        <div class="chip-row">
-          <span class="skill-chip">${escapeHtml(profile.ageGroup || "14-16")}</span>
-          <span class="skill-chip">${escapeHtml(profile.country || "Mexico")}</span>
-          <span class="skill-chip">${escapeHtml(profile.learningGoal || "school-success")}</span>
-        </div>
-
-        <div class="profile-list">
-          <div class="profile-item">
-            <strong>Current profile status</strong>
-            <p>${escapeHtml(
-              state.profileReady
-                ? "Profile saved. You can return to Placement any time to update it."
-                : "Profile not saved yet. Open Placement to unlock the quiz."
-            )}</p>
+        <form id="settings-profile-form" class="app-form">
+          <label class="field">
+            <span>Name</span>
+            <input type="text" name="studentName" value="${escapeHtml(state.profile.studentName || "")}" required />
+          </label>
+          <div class="field-row">
+            <label class="field">
+              <span>Age</span>
+              <input type="number" name="age" min="14" max="100" step="1" value="${escapeHtml(
+                state.profile.age || ""
+              )}" required />
+            </label>
+            <label class="field">
+              <span>English level (if known)</span>
+              <select name="selfReportedLevel">
+                <option value="not-sure" ${state.profile.selfReportedLevel === "not-sure" ? "selected" : ""}>Not sure yet</option>
+                <option value="beginner" ${state.profile.selfReportedLevel === "beginner" ? "selected" : ""}>Beginner</option>
+                <option value="intermediate" ${state.profile.selfReportedLevel === "intermediate" ? "selected" : ""}>Intermediate</option>
+                <option value="advanced" ${state.profile.selfReportedLevel === "advanced" ? "selected" : ""}>Advanced</option>
+              </select>
+            </label>
           </div>
-          <div class="profile-item">
-            <strong>Placement note</strong>
-            <p>${escapeHtml(placementNotes[2] || "Placement has not been completed yet.")}</p>
+          <label class="field">
+            <span>Main goal</span>
+            <select name="learningGoal">
+              <option value="Improve English for work and daily conversations" ${
+                state.profile.learningGoal === "Improve English for work and daily conversations" ? "selected" : ""
+              }>Improve English for work and daily conversations</option>
+              <option value="Speak more confidently in daily life" ${
+                state.profile.learningGoal === "Speak more confidently in daily life" ? "selected" : ""
+              }>Speak more confidently in daily life</option>
+              <option value="Read and write more accurately" ${
+                state.profile.learningGoal === "Read and write more accurately" ? "selected" : ""
+              }>Read and write more accurately</option>
+              <option value="Prepare for interviews, school, or formal communication" ${
+                state.profile.learningGoal === "Prepare for interviews, school, or formal communication" ? "selected" : ""
+              }>Prepare for interviews, school, or formal communication</option>
+            </select>
+          </label>
+          <div class="action-row">
+            <button class="primary-button" type="submit">Save profile changes</button>
+            <button id="profile-go-to-learn" class="secondary-button" type="button">Open study plan</button>
           </div>
-        </div>
-
-        <div class="action-row">
-          <button id="profile-open-placement" class="primary-button" type="button">Edit learner info</button>
-          <button id="profile-open-learn" class="secondary-button" type="button">Open learn path</button>
-        </div>
+        </form>
       </section>
 
-      <section class="module-card profile-card">
+      <section class="module-card">
         <div class="section-heading">
           <div>
-            <p class="micro-label">App look</p>
-            <h2>Theme and controls</h2>
+            <p class="micro-label">Settings</p>
+            <h2>Controls</h2>
           </div>
         </div>
-
-        <div class="theme-row">
-          <button
-            class="theme-button ${state.preferences.theme === "sunrise" ? "active" : ""}"
-            data-theme-value="sunrise"
-            type="button"
-          >
-            Sunrise
-          </button>
-          <button
-            class="theme-button ${state.preferences.theme === "ocean" ? "active" : ""}"
-            data-theme-value="ocean"
-            type="button"
-          >
-            Ocean
-          </button>
+        <div class="setting-row">
+          <div class="setting-copy">
+            <strong>Theme</strong>
+            <span>Keep the current visual style or switch to the ocean theme.</span>
+          </div>
+          <div class="theme-row">
+            <button class="theme-button ${state.preferences.theme === "sunrise" ? "active" : ""}" data-theme-choice="sunrise" type="button">Sunrise</button>
+            <button class="theme-button ${state.preferences.theme === "ocean" ? "active" : ""}" data-theme-choice="ocean" type="button">Ocean</button>
+          </div>
         </div>
-
         <div class="setting-row">
           <div class="setting-copy">
             <strong>Night mode</strong>
-            <span>Swap the screen into a darker look without changing app logic.</span>
+            <span>Use a darker reading surface without changing the structure of the app.</span>
           </div>
-          <button id="toggle-night-mode" class="setting-toggle ${state.preferences.nightMode ? "active" : ""}" type="button">
-            ${state.preferences.nightMode ? "On" : "Off"}
-          </button>
+          <button id="toggle-night-mode" class="setting-toggle ${state.preferences.nightMode ? "active" : ""}" type="button">${
+            state.preferences.nightMode ? "On" : "Off"
+          }</button>
         </div>
-
         <div class="setting-row">
           <div class="setting-copy">
             <strong>Edit mode</strong>
-            <span>Keep learner editing shortcuts easier to reach from the dashboard.</span>
+            <span>Keep edit controls visible in the dashboard when needed.</span>
           </div>
-          <button id="toggle-edit-mode" class="setting-toggle ${state.preferences.editMode ? "active" : ""}" type="button">
-            ${state.preferences.editMode ? "On" : "Off"}
-          </button>
+          <button id="toggle-edit-mode" class="setting-toggle ${state.preferences.editMode ? "active" : ""}" type="button">${
+            state.preferences.editMode ? "On" : "Off"
+          }</button>
+        </div>
+        <div class="setting-row">
+          <div class="setting-copy">
+            <strong>Placement</strong>
+            <span>Retake the 15-question placement test without deleting the rest of the app shell.</span>
+          </div>
+          <button id="profile-retake-placement" class="secondary-button" type="button">Retake placement</button>
+        </div>
+        <div class="setting-row">
+          <div class="setting-copy">
+            <strong>Reset app</strong>
+            <span>Clear local profile, placement, progress, and saved assessment data.</span>
+          </div>
+          <button id="profile-reset-app" class="secondary-button" type="button">Reset all data</button>
         </div>
       </section>
     </div>
-
-    <section class="module-card profile-card">
-      <div class="section-heading">
-        <div>
-          <p class="micro-label">App actions</p>
-          <h2>Safe controls</h2>
-        </div>
-      </div>
-
-      <div class="callout-card">
-        This app still uses the same local storage key and the same ESL logic. These controls only change the view.
-      </div>
-
-      <div class="action-row">
-        <button id="profile-open-progress" class="secondary-button" type="button">View progress</button>
-        <button id="profile-reset-app" class="secondary-button" type="button">Reset demo state</button>
-      </div>
-    </section>
   `;
 
-  elements.profilePanel.querySelectorAll("[data-theme-value]").forEach((button) => {
+  document.querySelector("#settings-profile-form")?.addEventListener("submit", saveProfileFromSettings);
+  document.querySelector("#profile-go-to-learn")?.addEventListener("click", jumpToCurrentStudyItem);
+  document.querySelectorAll("[data-theme-choice]").forEach((button) => {
     button.addEventListener("click", () => {
-      state.preferences.theme = button.getAttribute("data-theme-value");
+      state.preferences.theme = button.getAttribute("data-theme-choice");
       persistState();
       renderAll();
     });
   });
-
   document.querySelector("#toggle-night-mode")?.addEventListener("click", () => {
     state.preferences.nightMode = !state.preferences.nightMode;
     persistState();
     renderAll();
   });
-
   document.querySelector("#toggle-edit-mode")?.addEventListener("click", () => {
     state.preferences.editMode = !state.preferences.editMode;
     persistState();
     renderAll();
   });
-
-  document.querySelector("#profile-open-placement")?.addEventListener("click", () => {
-    switchScreen("placement");
-  });
-
-  document.querySelector("#profile-open-learn")?.addEventListener("click", () => {
-    switchScreen("learn", { focusLearnPath: true });
-  });
-
-  document.querySelector("#profile-open-progress")?.addEventListener("click", () => {
-    switchScreen("progress");
-  });
-
+  document.querySelector("#profile-retake-placement")?.addEventListener("click", retakePlacement);
   document.querySelector("#profile-reset-app")?.addEventListener("click", resetApp);
 }
 
-function renderQuiz() {
-  const questions = state.bootstrap.placementQuizQuestions;
-
-  if (!state.profileReady) {
-    elements.quizCounter.textContent = "Locked";
-    elements.quizPanel.innerHTML = `
-      <article class="locked-card">
-        <div class="mini-row">
-          <h3>Placement quiz locked</h3>
-          <span class="mode-pill">Step 1 first</span>
-        </div>
-        <p class="quiz-copy">
-          Save your basic info first, then the 25-question placement quiz unlocks here.
-        </p>
-        <div class="lock-message">
-          This flow now behaves like a real app screen: profile first, then quiz, then Level 1.
-        </div>
-        <button id="jump-to-profile-button" class="secondary-button" type="button">
-          Go to profile form
-        </button>
-      </article>
-    `;
-
-    document.querySelector("#jump-to-profile-button")?.addEventListener("click", () => {
-      switchScreen("placement", { preserveScroll: true });
-      elements.placementForm.elements.studentName.focus();
-    });
-    return;
-  }
-
-  const answeredCount = state.quizAnswers.filter((value) => value !== null).length;
-  const currentQuestion = questions[state.quizIndex];
-  const currentAnswer = state.quizAnswers[state.quizIndex];
-  const progressPercent = Math.round(((state.quizIndex + 1) / questions.length) * 100);
-
-  elements.quizCounter.textContent = `${state.quizIndex + 1}/${questions.length}`;
-
-  if (state.placement) {
-    elements.quizPanel.innerHTML = `
-      <article class="quiz-summary">
-        <div class="mini-row">
-          <h3>${escapeHtml(state.placement.stageLabel)} profile</h3>
-          <span class="mode-pill">${escapeHtml(
-            `${state.placement.correctCount}/${state.placement.totalQuestions}`
-          )}</span>
-        </div>
-        <p class="quiz-copy">${escapeHtml(state.placement.notes[2])}</p>
-        <ul class="mini-list">
-          ${state.placement.notes.map((note) => `<li>${escapeHtml(note)}</li>`).join("")}
-        </ul>
-        <div class="quiz-nav">
-          <button id="retake-quiz-button" class="secondary-button" type="button">Retake quiz</button>
-          <button id="go-to-learn-button" class="primary-button" type="button">Open learn path</button>
-        </div>
-      </article>
-    `;
-
-    document.querySelector("#retake-quiz-button")?.addEventListener("click", () => {
-      state.placement = null;
-      state.progress = createStartingProgress();
-      state.levelStepProgress = createDefaultLevelStepProgress();
-      setSelectedLevel(state.progress.currentLevelId);
-      state.quizAnswers = Array(questions.length).fill(null);
-      state.quizIndex = 0;
-      state.quizStatus = "idle";
-      persistState();
-      renderAll();
-    });
-
-    document.querySelector("#go-to-learn-button")?.addEventListener("click", () => {
-      switchScreen("learn", { focusLearnPath: true });
-    });
-
-    return;
-  }
-
-  const options = currentQuestion.options
-    .map(
-      (option, index) => `
-        <button
-          class="answer-button ${currentAnswer === index ? "selected" : ""}"
-          data-answer-index="${index}"
-          type="button"
-        >
-          <div class="answer-topline">
-            <span class="answer-key">${index + 1}</span>
-            <span>${escapeHtml(option)}</span>
-          </div>
-        </button>
-      `
-    )
-    .join("");
-
-  const statusMarkup =
-    state.quizStatus === "correct"
-      ? `<div class="quiz-state correct">Nicely done! Tap next.</div>`
-      : state.quizStatus === "wrong"
-        ? `<div class="quiz-state wrong">Try again. Hints stay off in placement.</div>`
-        : `<div class="quiz-rule">Independent placement only. No hints are shown.</div>`;
-
-  const actionLabel =
-    state.quizStatus === "idle"
-      ? "Check"
-      : state.quizStatus === "correct"
-        ? state.quizIndex === questions.length - 1
-          ? "See result"
-          : "Next"
-        : "Retry";
-
-  elements.quizPanel.innerHTML = `
-    <article class="quiz-card">
-      <div class="quiz-meta">
-        <div class="quiz-progress-track">
-          <div class="quiz-progress-bar" style="width: ${progressPercent}%"></div>
-        </div>
-        <p class="caption">${escapeHtml(String(answeredCount))} answered so far</p>
-      </div>
-
-      <div class="mini-row">
-        <p class="micro-label">${escapeHtml(currentQuestion.skill)}</p>
-        <span class="mode-pill">Question ${escapeHtml(String(state.quizIndex + 1))}</span>
-      </div>
-
-      <h3 class="quiz-prompt">${escapeHtml(currentQuestion.prompt)}</h3>
-      <div class="answer-list">${options}</div>
-
-      <div class="quiz-bottom">
-        ${statusMarkup}
-
-        <div class="quiz-nav">
-          <button id="quiz-back-button" class="secondary-button" type="button" ${
-            state.quizIndex === 0 || state.quizStatus !== "idle" ? "disabled" : ""
-          }>
-            Back
-          </button>
-          <button
-            id="quiz-action-button"
-            class="primary-button"
-            type="button"
-            ${currentAnswer === null ? "disabled" : ""}
-          >
-            ${actionLabel}
-          </button>
-        </div>
-      </div>
-    </article>
-  `;
-
-  elements.quizPanel.querySelectorAll("[data-answer-index]").forEach((button) => {
-    button.addEventListener("click", () => {
-      if (state.quizStatus !== "idle") {
-        return;
-      }
-
-      const answerIndex = Number(button.getAttribute("data-answer-index"));
-      state.quizAnswers[state.quizIndex] = answerIndex;
-      persistState();
-      renderQuiz();
-    });
-  });
-
-  document.querySelector("#quiz-back-button")?.addEventListener("click", () => {
-    state.quizIndex = Math.max(0, state.quizIndex - 1);
-    state.quizStatus = "idle";
-    persistState();
-    renderQuiz();
-  });
-
-  document.querySelector("#quiz-action-button")?.addEventListener("click", async () => {
-    if (currentAnswer === null) {
-      return;
-    }
-
-    if (state.quizStatus === "wrong") {
-      state.quizAnswers[state.quizIndex] = null;
-      state.quizStatus = "idle";
-      persistState();
-      renderQuiz();
-      return;
-    }
-
-    if (state.quizStatus === "correct") {
-      if (state.quizIndex === questions.length - 1) {
-        await submitPlacement();
-        return;
-      }
-
-      state.quizIndex += 1;
-      state.quizStatus = "idle";
-      persistState();
-      renderQuiz();
-      return;
-    }
-
-    state.quizStatus =
-      currentAnswer === currentQuestion.correctOption ? "correct" : "wrong";
-    persistState();
-    renderQuiz();
-  });
-}
-
-function renderLevels() {
-  const offsetPattern = [0, 40, 84, 40, 0];
-
-  elements.levelsList.innerHTML = getVisibleLevels()
-    .map((level, index) => {
-      const status = getLevelStatus(level.id);
-      const selected = state.selectedLevelId === level.id ? "selected" : "";
-      const disabled = status === "locked" ? "disabled" : "";
-      const badgeText =
-        status === "current"
-          ? "Open now"
-          : status === "completed"
-            ? "Completed"
-            : status === "ready"
-              ? "Unlocked"
-              : "Locked";
-
-      return `
-        <button
-          class="roadmap-node ${escapeHtml(status)} ${selected}"
-          data-level-id="${escapeHtml(level.id)}"
-          style="--offset:${offsetPattern[index % offsetPattern.length]}px"
-          type="button"
-          ${disabled}
-        >
-          ${status === "current" ? `<span class="start-flag">Start</span>` : ""}
-          <span class="level-orb">${index + 1}</span>
-          <span class="roadmap-copy">
-            <span class="level-topline">
-              <span class="level-code">${escapeHtml(level.title)}</span>
-              <span class="status-badge ${status === "locked" ? "lock-badge" : ""}">${escapeHtml(
-                badgeText
-              )}</span>
-            </span>
-            <span class="level-title">${escapeHtml(level.subtitle)}</span>
-            <span class="level-text">${escapeHtml(level.focus)}</span>
-          </span>
-        </button>
-      `;
-    })
-    .join("");
-
-  elements.levelsList.querySelectorAll("[data-level-id]").forEach((button) => {
-    button.addEventListener("click", () => {
-      if (button.hasAttribute("disabled")) {
-        return;
-      }
-
-      setSelectedLevel(button.getAttribute("data-level-id"));
-      persistState();
-      renderLevels();
-      renderLevelFocus();
-      updateCompleteButton();
-    });
-  });
-}
-
-function renderStepDetail(step) {
-  if (!step) {
-    return "<p class='caption'>No step selected.</p>";
-  }
-
-  if (step.kind === "lesson") {
-    const lesson = step.payload;
-
-    return `
-      <article class="step-detail-card">
-        <div class="mini-row">
-          <h3>${escapeHtml(step.subtitle)}</h3>
-          <span class="skill-chip">${escapeHtml(lesson.languageUse)}</span>
-        </div>
-        <p class="lesson-copy">${escapeHtml(step.summary)}</p>
-        <ul class="mini-list">
-          ${lesson.activities.map((activity) => `<li>${escapeHtml(activity.prompt)}</li>`).join("")}
-        </ul>
-        <div class="hint-box">${escapeHtml(lesson.activities[0]?.microHint || "")}</div>
-      </article>
-    `;
-  }
-
-  const assessment = step.payload;
-
-  return `
-    <article class="step-detail-card assessment-step">
-      <div class="mini-row">
-        <h3>${escapeHtml(step.subtitle)}</h3>
-        <span class="status-badge">Hints off</span>
-      </div>
-      <p class="assessment-copy">${escapeHtml(step.summary)}</p>
-      <ul class="mini-list">
-        ${assessment.rules.map((rule) => `<li>${escapeHtml(rule)}</li>`).join("")}
-      </ul>
-      <ul class="mini-list">
-        ${assessment.items.map((item) => `<li>${escapeHtml(item.prompt)}</li>`).join("")}
-      </ul>
-    </article>
-  `;
-}
-
-function renderLevelFocus() {
-  const selectedLevel =
-    getLevelById(state.selectedLevelId) ||
-    getCurrentLevel() ||
-    getVisibleLevels()[0];
-
-  if (!selectedLevel) {
-    elements.levelFocus.innerHTML = "<p class='caption'>No level selected.</p>";
-    return;
-  }
-
-  const steps = getStepsForLevel(selectedLevel);
-  const selectedStep =
-    getStepById(selectedLevel.id, state.selectedStepId) ||
-    getStepById(selectedLevel.id, getPreferredStepId(selectedLevel.id));
-  const stepState = getLevelStepState(selectedLevel.id);
-  const completedStepCount = stepState?.completedStepIds.length ?? 0;
-
-  const stepNodes = steps
-    .map((step, index) => {
-      const status = getStepStatus(selectedLevel.id, step.id);
-      const selected = state.selectedStepId === step.id ? "selected" : "";
-      const disabled = status === "locked" ? "disabled" : "";
-      const badgeText =
-        status === "current"
-          ? "Now"
-          : status === "completed"
-            ? "Done"
-            : status === "ready"
-              ? "Open"
-              : "Locked";
-
-      return `
-        <button
-          class="step-node ${escapeHtml(status)} ${selected}"
-          data-step-id="${escapeHtml(step.id)}"
-          style="--step-offset:${stepOffsetPattern[index % stepOffsetPattern.length]}px"
-          type="button"
-          ${disabled}
-        >
-          ${status === "current" ? `<span class="step-flag">Start</span>` : ""}
-          <span class="step-orb">${escapeHtml(step.orbLabel)}</span>
-          <span class="step-copy">
-            <span class="level-topline">
-              <span class="level-code">${escapeHtml(step.title)}</span>
-              <span class="status-badge ${status === "locked" ? "lock-badge" : ""}">${escapeHtml(
-                badgeText
-              )}</span>
-            </span>
-            <span class="step-title">${escapeHtml(step.subtitle)}</span>
-            <span class="level-text">${escapeHtml(step.summary)}</span>
-          </span>
-        </button>
-      `;
-    })
-    .join("");
-
-  elements.levelFocus.innerHTML = `
-    <section class="focus-card">
-      <div class="focus-stack">
-        <div class="mini-row">
-          <p class="micro-label">Selected level</p>
-          <span class="mode-pill">${escapeHtml(selectedLevel.title)}</span>
-        </div>
-        <h3 class="focus-title">${escapeHtml(selectedLevel.subtitle)}</h3>
-        <p class="focus-copy">${escapeHtml(selectedLevel.focus)}</p>
-        <div class="skill-row">
-          ${selectedLevel.skillTargets
-            .map((target) => `<span class="skill-chip">${escapeHtml(target)}</span>`)
-            .join("")}
-        </div>
-        <p class="caption"><strong>Mastery target:</strong> ${escapeHtml(selectedLevel.masteryTarget)}</p>
-      </div>
-    </section>
-
-    <section class="step-roadmap-card">
-      <div class="mini-row">
-        <h3>Mini path</h3>
-        <span class="mode-pill">${escapeHtml(String(completedStepCount))}/${escapeHtml(String(steps.length))} done</span>
-      </div>
-      <div class="step-roadmap">${stepNodes}</div>
-    </section>
-
-    ${renderStepDetail(selectedStep)}
-  `;
-
-  elements.levelFocus.querySelectorAll("[data-step-id]").forEach((button) => {
-    button.addEventListener("click", () => {
-      if (button.hasAttribute("disabled")) {
-        return;
-      }
-
-      state.selectedStepId = button.getAttribute("data-step-id");
-      persistState();
-      renderLevelFocus();
-      updateCompleteButton();
-    });
-  });
-}
-
-async function applyPlacement(payload) {
-  try {
-    const response = await fetch("api/placement", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(payload)
-    });
-
-    if (!response.ok) {
-      throw new Error("Placement request failed");
-    }
-
-    return await response.json();
-  } catch {
-    return calculatePlacementLocally(payload);
-  }
-}
-
-async function submitPlacement() {
-  if (!elements.placementForm.reportValidity()) {
-    return;
-  }
-
-  if (state.quizAnswers.some((answer) => answer === null)) {
-    renderStatus("Finish all 25 quiz questions before getting your placement result.");
-    return;
-  }
-
-  const formData = new FormData(elements.placementForm);
-  const payload = {
-    studentName: formData.get("studentName"),
-    ageGroup: formData.get("ageGroup"),
-    country: formData.get("country"),
-    learningGoal: formData.get("learningGoal"),
-    answers: state.quizAnswers
-  };
-
-  const data = await applyPlacement(payload);
-  state.profile = data.profile;
-  state.placement = data.placement;
-  state.progress = data.progress;
-  state.levelStepProgress = createDefaultLevelStepProgress();
-  setSelectedLevel(data.progress.currentLevelId);
-  state.quizStatus = "idle";
-  state.activeScreen = "learn";
-  persistState();
-  renderStatus("Placement complete. Level 1 is ready.");
-  renderAll();
-}
-
-function saveProfile(event) {
-  event?.preventDefault();
-
-  if (!state.bootstrap) {
-    renderStatus(
-      "This app still needs the local server. Open <strong>http://127.0.0.1:3000</strong> and try again."
-    );
-    return;
-  }
-
-  if (!elements.placementForm.reportValidity()) {
-    return;
-  }
-
-  const formData = new FormData(elements.placementForm);
-  state.profile = {
-    studentName: String(formData.get("studentName") || "Student"),
-    ageGroup: String(formData.get("ageGroup") || "14-16"),
-    country: String(formData.get("country") || "Mexico"),
-    learningGoal: String(formData.get("learningGoal") || "school-success")
-  };
-  state.profileReady = true;
-  state.activeScreen = "placement";
-
-  if (!state.placement) {
-    state.quizIndex = 0;
-    state.quizStatus = "idle";
-  }
-
-  persistState();
-  renderStatus("Profile saved. Your placement quiz is ready below.");
-  renderAll();
-  elements.quizPanel.closest(".module-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-function completeCurrentStep() {
-  if (!state.placement || !state.progress.currentLevelId) {
-    return;
-  }
-
-  const currentLevel = getCurrentLevel();
-
-  if (!currentLevel) {
-    return;
-  }
-
-  const currentStepState = getLevelStepState(currentLevel.id);
-  const currentStepId = currentStepState?.currentStepId;
-
-  if (!currentStepId) {
-    return;
-  }
-
-  const selectedLevelMatches = state.selectedLevelId === currentLevel.id;
-  const selectedStepMatches = state.selectedStepId === currentStepId;
-
-  if (!selectedLevelMatches || !selectedStepMatches) {
-    return;
-  }
-
-  const steps = getStepsForLevel(currentLevel);
-  const currentIndex = steps.findIndex((step) => step.id === currentStepId);
-  const nextStep = steps[currentIndex + 1] ?? null;
-
-  currentStepState.completedStepIds = unique([...currentStepState.completedStepIds, currentStepId]);
-
-  if (nextStep) {
-    currentStepState.unlockedStepIds = unique([...currentStepState.unlockedStepIds, nextStep.id]);
-    currentStepState.currentStepId = nextStep.id;
-    state.selectedStepId = nextStep.id;
-    persistState();
-    renderAll();
-    return;
-  }
-
-  currentStepState.currentStepId = null;
-  state.progress.completedIds = unique([...state.progress.completedIds, currentLevel.id]);
-
-  const levels = getVisibleLevels();
-  const currentLevelIndex = levels.findIndex((level) => level.id === currentLevel.id);
-  const nextLevel = levels[currentLevelIndex + 1] ?? null;
-
-  if (nextLevel) {
-    state.progress.unlockedIds = unique([...state.progress.unlockedIds, nextLevel.id]);
-    state.progress.currentLevelId = nextLevel.id;
-    setSelectedLevel(nextLevel.id);
-  } else {
-    state.progress.currentLevelId = null;
-    setSelectedLevel(currentLevel.id);
-  }
-
-  persistState();
-  renderAll();
-}
-
-function updateCompleteButton() {
-  const currentLevel = getCurrentLevel();
-  const currentStepId = currentLevel ? getLevelStepState(currentLevel.id)?.currentStepId : null;
-  const currentStep = currentLevel && currentStepId ? getStepById(currentLevel.id, currentStepId) : null;
-
-  if (!currentStep) {
-    elements.completeLevelButton.textContent = "Level complete";
+function updateLearnButton() {
+  if (!state.profileReady || !state.placement) {
+    elements.completeLevelButton.textContent = "Complete placement first";
     elements.completeLevelButton.disabled = true;
     return;
   }
 
-  const labelByKind = {
-    lesson: "Complete lesson",
-    quiz: "Complete quiz",
-    test: "Complete test"
-  };
+  const currentModule = getCurrentModule();
 
-  elements.completeLevelButton.textContent = labelByKind[currentStep.kind] || "Complete step";
-  elements.completeLevelButton.disabled =
-    !state.placement ||
-    state.selectedLevelId !== currentLevel.id ||
-    state.selectedStepId !== currentStepId;
-}
-
-function resetApp() {
-  localStorage.removeItem(storageKey);
-  loadInitialState();
-  syncForm();
-  renderStatus("");
-  renderAll();
+  elements.completeLevelButton.textContent = currentModule
+    ? `Open ${currentModule.type === "practice" ? "practice" : "lesson"}`
+    : "Open current level";
+  elements.completeLevelButton.disabled = false;
 }
 
 function renderAll() {
@@ -1676,76 +2488,58 @@ function renderAll() {
   renderShell();
   renderHero();
   renderHome();
-  renderQuiz();
-  renderLevels();
-  renderLevelFocus();
+  renderPlacementScreen();
+  renderLearnScreen();
   renderProgressScreen();
   renderProfileScreen();
-  updateCompleteButton();
+  updateLearnButton();
 }
 
 async function init() {
   if (window.location.protocol === "file:") {
-    renderStatus(
-      "Open this app through the local server or the GitHub Pages link instead of opening the HTML file directly."
-    );
+    renderStatus("Open this app through the local server or the GitHub Pages link instead of opening the HTML file directly.", "warning");
     return;
+  }
+
+  state.bootstrap = await loadBootstrapPayload();
+  restoreState();
+
+  if (!state.profileReady || !state.placement) {
+    state.activeScreen = "placement";
+  } else if (!isValidScreen(state.activeScreen)) {
+    state.activeScreen = "home";
+  }
+
+  if (!state.selectedLevelId) {
+    state.selectedLevelId = state.progress?.currentLevelId || state.placement?.assignedLevelId || getLevels()[0]?.id || null;
+  }
+
+  if (!state.selectedModuleId) {
+    state.selectedModuleId = getCurrentModule(state.selectedLevelId)?.id || getLevelById(state.selectedLevelId)?.modules[0]?.id || null;
+  }
+
+  if (!Array.isArray(state.placementAnswers) || state.placementAnswers.length !== state.bootstrap.placementQuizQuestions.length) {
+    state.placementAnswers = createBlankPlacementAnswers();
+    state.placementIndex = 0;
+    state.placementStatus = "idle";
+    state.placementChecked = false;
   }
 
   elements.placementForm.addEventListener("submit", saveProfile);
   elements.profileSubmitButton.addEventListener("click", saveProfile);
-  elements.completeLevelButton.addEventListener("click", completeCurrentStep);
+  elements.completeLevelButton.addEventListener("click", jumpToCurrentStudyItem);
   elements.resetDemoButton.addEventListener("click", resetApp);
   elements.navButtons.forEach((button) => {
     button.addEventListener("click", () => {
-      switchScreen(button.getAttribute("data-screen-target"), {
-        focusLearnPath: button.getAttribute("data-screen-target") === "learn"
-      });
+      switchScreen(button.getAttribute("data-screen-target"));
     });
   });
 
-  try {
-    state.bootstrap = await loadBootstrapPayload();
-  } catch {
-    renderStatus(
-      "This app needs either the local server or the generated static files. Run <strong>npm run build:pages</strong> for a static build, or launch the local server."
-    );
-    return;
-  }
-
-  const restored = restoreState();
-  const expectedLength = state.bootstrap.placementQuizQuestions.length;
-  const invalidRestoredState =
-    !restored ||
-    !state.progress ||
-    !state.levelStepProgress ||
-    !Array.isArray(state.progress.visibleLevelIds) ||
-    state.quizAnswers.length !== expectedLength;
-
-  if (invalidRestoredState) {
-    loadInitialState();
-  }
-
-  if (state.placement) {
-    state.profileReady = true;
-  }
-
-  if (!isValidScreen(state.activeScreen)) {
-    state.activeScreen = "home";
-  }
-
-  state.preferences = getSafePreferences(state.preferences);
-
-  if (!state.selectedLevelId) {
-    setSelectedLevel(state.progress.currentLevelId);
-  }
-
-  if (!state.selectedStepId) {
-    state.selectedStepId = getPreferredStepId(state.selectedLevelId);
-  }
-
-  renderStatus("");
+  persistState();
   renderAll();
 }
 
-init();
+init().catch((error) => {
+  console.error("Failed to initialize Ruta English.", error);
+  renderStatus("The app could not load. Try refreshing the page.", "warning");
+});

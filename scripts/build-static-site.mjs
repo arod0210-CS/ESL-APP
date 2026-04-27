@@ -13,8 +13,6 @@ const scriptsDir = dirname(currentFilePath);
 const projectRoot = join(scriptsDir, "..");
 const publicDir = join(projectRoot, "public");
 const distDir = join(projectRoot, "dist");
-const rootDeployFiles = ["index.html", "app.js", "styles.css", "bootstrap.json", "404.html", ".nojekyll"];
-
 function buildBootstrapPayload() {
   const curriculum = buildCurriculum();
   const levels = curriculum.levels;
@@ -57,6 +55,7 @@ async function writeRootDeployFiles() {
   const indexPath = join(publicDir, "index.html");
   const appPath = join(publicDir, "app.js");
   const stylesPath = join(publicDir, "styles.css");
+  const faviconPath = join(publicDir, "favicon.svg");
   const bootstrapPayload = `${JSON.stringify(buildBootstrapPayload(), null, 2)}\n`;
   const indexContent = await readFile(indexPath, "utf-8");
   const appContent = await readFile(appPath, "utf-8");
@@ -68,6 +67,7 @@ async function writeRootDeployFiles() {
   await writeFile(join(projectRoot, "bootstrap.json"), bootstrapPayload, "utf-8");
   await writeFile(join(projectRoot, "404.html"), indexContent, "utf-8");
   await writeFile(join(projectRoot, ".nojekyll"), "", "utf-8");
+  await copyFile(faviconPath, join(projectRoot, "favicon.svg"));
 }
 
 async function build() {
@@ -77,6 +77,7 @@ async function build() {
   await copyFile(join(publicDir, "index.html"), join(distDir, "index.html"));
   await copyFile(join(publicDir, "app.js"), join(distDir, "app.js"));
   await copyFile(join(publicDir, "styles.css"), join(distDir, "styles.css"));
+  await copyFile(join(publicDir, "favicon.svg"), join(distDir, "favicon.svg"));
 
   await writeSupportFiles(publicDir);
   await writeSupportFiles(distDir);

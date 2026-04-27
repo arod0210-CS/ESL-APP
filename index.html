@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Ruta English</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body data-theme="sunrise" data-night="false" data-edit-mode="false">
@@ -79,45 +80,46 @@
               <section class="module-card">
                 <div class="section-heading">
                   <div>
-                    <p class="micro-label">Step 1</p>
-                    <h2>About you</h2>
+                    <p class="micro-label">Profile setup</p>
+                    <h2>Your learner profile</h2>
                   </div>
                 </div>
 
                 <form id="placement-form" class="app-form">
                   <label class="field">
                     <span>Name</span>
-                    <input type="text" name="studentName" value="Marisol" required />
+                    <input type="text" name="studentName" autocomplete="name" required />
                   </label>
 
                   <div class="field-row">
                     <label class="field">
-                      <span>Age group</span>
-                      <select name="ageGroup">
-                        <option value="11-13">11-13</option>
-                        <option value="14-16" selected>14-16</option>
-                        <option value="17-18">17-18</option>
-                      </select>
+                      <span>Age</span>
+                      <input type="number" name="age" min="14" max="100" step="1" required />
                     </label>
 
                     <label class="field">
-                      <span>Country</span>
-                      <input type="text" name="country" value="Mexico" required />
+                      <span>English level (if you know it)</span>
+                      <select name="selfReportedLevel">
+                        <option value="not-sure" selected>Not sure yet</option>
+                        <option value="beginner">Beginner</option>
+                        <option value="intermediate">Intermediate</option>
+                        <option value="advanced">Advanced</option>
+                      </select>
                     </label>
                   </div>
 
                   <label class="field">
                     <span>Main goal</span>
                     <select name="learningGoal">
-                      <option value="school-success" selected>Do well in school</option>
-                      <option value="daily-conversation">Speak more in daily life</option>
-                      <option value="reading-writing">Improve reading and writing</option>
-                      <option value="confidence">Feel more confident in English</option>
+                      <option value="Improve English for work and daily conversations" selected>Improve English for work and daily conversations</option>
+                      <option value="Speak more confidently in daily life">Speak more confidently in daily life</option>
+                      <option value="Read and write more accurately">Read and write more accurately</option>
+                      <option value="Prepare for interviews, school, or formal communication">Prepare for interviews, school, or formal communication</option>
                     </select>
                   </label>
 
                   <button id="profile-submit-button" class="primary-button" type="button">
-                    Save info and unlock quiz
+                    Save profile and continue
                   </button>
                 </form>
               </section>
@@ -125,7 +127,7 @@
               <section class="module-card">
                 <div class="section-heading">
                   <div>
-                    <p class="micro-label">Step 2</p>
+                    <p class="micro-label">Placement</p>
                     <h2>Placement quiz</h2>
                   </div>
                   <span id="quiz-counter" class="mode-pill"></span>
@@ -136,15 +138,17 @@
           </section>
 
           <section id="screen-learn" class="app-screen">
+            <section id="learn-rail" class="learn-rail"></section>
+
             <div class="screen-grid learn-grid">
               <section class="module-card">
                 <div class="section-heading">
                   <div>
-                    <p class="micro-label">Levels</p>
-                    <h2>Unlock path</h2>
+                    <p class="micro-label">Study path</p>
+                    <h2>Current level plan</h2>
                   </div>
                   <button id="complete-level-button" class="secondary-button" type="button">
-                    Complete level
+                    Mark current step complete
                   </button>
                 </div>
                 <div id="levels-list" class="levels-list"></div>
@@ -153,8 +157,8 @@
               <section class="module-card">
                 <div class="section-heading">
                   <div>
-                    <p class="micro-label">Current level</p>
-                    <h2>Focus</h2>
+                    <p class="micro-label">Session detail</p>
+                    <h2>Study now</h2>
                   </div>
                 </div>
                 <div id="level-focus"></div>

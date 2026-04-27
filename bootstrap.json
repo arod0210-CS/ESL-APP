@@ -95,8 +95,8 @@
   ],
   "intakeDataFields": [
     "studentName",
-    "ageGroup",
-    "country",
+    "age",
+    "selfReportedLevel",
     "learningGoal",
     "placementQuizAnswers"
   ],
@@ -104,1121 +104,2503 @@
     "lessonHints": "Minimal micro-hints only. Hints may guide attention to a pattern but must not reveal the answer.",
     "quizHints": "Disabled.",
     "testHints": "Disabled.",
-    "spanishSupport": "Spanish is used only for onboarding context, family clarity, and strategic accessibility. Lessons and assessments stay English-first."
+    "spanishSupport": "Spanish is used only for onboarding context and strategic clarity when needed. Lessons, quizzes, and tests stay English-first."
   },
   "assessmentPolicy": {
-    "lessonHints": "minimal",
-    "quizHints": "none",
-    "testHints": "none",
+    "lessonHints": "Minimal support inside guided practice only.",
+    "quizHints": "None.",
+    "testHints": "None.",
     "masteryThresholds": {
-      "lessonPractice": 0.8,
-      "quiz": 0.85,
-      "test": 0.9
+      "miniQuiz": 0.8,
+      "sessionTest": 0.7,
+      "levelTest": 0.7
     }
   },
   "teacherFeatures": [
     {
-      "id": "placement-profile",
-      "title": "Placement Profile",
-      "description": "Use the 25-question quiz result to shape lesson pace and support without skipping locked levels."
+      "id": "placement-overview",
+      "title": "Placement overview",
+      "description": "Use the 15-question placement score together with the learner goal and self-reported level for starting guidance."
     },
     {
-      "id": "progress-notes",
-      "title": "Progress Notes",
-      "description": "Track what the learner can already do before Level 2 unlocks."
+      "id": "progress-review",
+      "title": "Progress review",
+      "description": "Track completed sessions, quiz scores, end-of-session tests, and level test results."
     },
     {
-      "id": "family-share",
-      "title": "Family Share",
-      "description": "Explain placement and progress clearly for Spanish-speaking families without revealing test help."
+      "id": "retake-control",
+      "title": "Retake control",
+      "description": "Allow learners to retake placement from settings without deleting the rest of the app."
     }
   ],
   "placementBands": [
     {
-      "id": "starter",
-      "label": "Starter",
+      "id": "beginner",
+      "label": "Beginner",
       "minScore": 0,
-      "maxScore": 7,
-      "summary": "You need strong basics first, so Level 1 will focus on core words, simple sentences, and confidence."
+      "maxScore": 5,
+      "summary": "Start with clear foundations, everyday vocabulary, and short real-life sentences before moving into longer explanations."
     },
     {
-      "id": "growing",
-      "label": "Growing",
-      "minScore": 8,
-      "maxScore": 14,
-      "summary": "You already know some English, so Level 1 will move a little faster and use more short reading and speaking practice."
+      "id": "intermediate",
+      "label": "Intermediate",
+      "minScore": 6,
+      "maxScore": 10,
+      "summary": "Build stronger control with past and future English, more accurate questions, and practical conversations for work and daily life."
     },
     {
-      "id": "moving-up",
-      "label": "Moving Up",
-      "minScore": 15,
-      "maxScore": 20,
-      "summary": "You have a solid base, so Level 1 will emphasize clearer explanations, stronger writing, and independent responses."
-    },
-    {
-      "id": "strong-start",
-      "label": "Strong Start",
-      "minScore": 21,
-      "maxScore": 25,
-      "summary": "You are starting with good English control, but the app still begins at Level 1 so each level unlocks in order."
+      "id": "advanced",
+      "label": "Advanced",
+      "minScore": 11,
+      "maxScore": 15,
+      "summary": "Refine professional communication, complex sentence control, reading comprehension, and confident explanations."
     }
   ],
   "placementQuizQuestions": [
     {
-      "id": "q1",
-      "prompt": "Choose the correct sentence.",
+      "id": "p1",
+      "skill": "Vocabulary",
+      "difficulty": "Starter",
+      "prompt": "Choose the best meaning of the word 'receipt'.",
       "options": [
-        "I am Maria.",
-        "I is Maria.",
-        "I are Maria.",
-        "I be Maria."
+        "A paper that shows what you bought",
+        "A train ticket",
+        "A school report",
+        "A medicine bottle"
       ],
       "correctOption": 0,
-      "skill": "grammar"
+      "explanation": "A receipt is the paper record you get after you pay for something."
     },
     {
-      "id": "q2",
-      "prompt": "What does 'book' mean?",
+      "id": "p2",
+      "skill": "Grammar",
+      "difficulty": "Starter",
+      "prompt": "Complete the sentence: 'She ___ at the hospital.'",
       "options": [
-        "Libro",
-        "Mesa",
-        "Puerta",
-        "Ventana"
+        "work",
+        "works",
+        "working",
+        "worked"
+      ],
+      "correctOption": 1,
+      "explanation": "Use works with she in the simple present."
+    },
+    {
+      "id": "p3",
+      "skill": "Sentence building",
+      "difficulty": "Starter",
+      "prompt": "Choose the best sentence.",
+      "options": [
+        "I need to call my doctor today.",
+        "I need call my doctor today.",
+        "Need to I call my doctor today.",
+        "I needing to call my doctor today."
       ],
       "correctOption": 0,
-      "skill": "vocabulary"
+      "explanation": "Need to + base verb is the correct pattern."
     },
     {
-      "id": "q3",
-      "prompt": "Choose the correct answer: 'She ___ my friend.'",
+      "id": "p4",
+      "skill": "Reading comprehension",
+      "difficulty": "Starter",
+      "prompt": "Read: 'The class starts at 6:15, so Marta leaves work at 5:30.' Why does Marta leave work at 5:30?",
       "options": [
-        "am",
-        "is",
-        "are",
-        "be"
+        "She wants dinner.",
+        "Her class starts at 6:15.",
+        "She missed the bus.",
+        "She works at school."
       ],
       "correctOption": 1,
-      "skill": "grammar"
+      "explanation": "The sentence says she leaves work because her class starts at 6:15."
     },
     {
-      "id": "q4",
-      "prompt": "What is the opposite of 'big'?",
+      "id": "p5",
+      "skill": "Sentence correction",
+      "difficulty": "Starter",
+      "prompt": "Correct the sentence: 'They is ready for the meeting.'",
       "options": [
-        "Fast",
-        "Small",
-        "Tall",
-        "Late"
+        "They ready for the meeting.",
+        "They are ready for the meeting.",
+        "They am ready for the meeting.",
+        "They be ready for the meeting."
       ],
       "correctOption": 1,
-      "skill": "vocabulary"
+      "explanation": "Use are with they."
     },
     {
-      "id": "q5",
-      "prompt": "Complete the sentence: 'I go to school ___ Monday.'",
+      "id": "p6",
+      "skill": "Vocabulary",
+      "difficulty": "Building",
+      "prompt": "Which word best completes the sentence? 'Please wait in the ___ until the nurse calls your name.'",
       "options": [
-        "at",
-        "in",
-        "on",
-        "for"
-      ],
-      "correctOption": 2,
-      "skill": "grammar"
-    },
-    {
-      "id": "q6",
-      "prompt": "Choose the correct question.",
-      "options": [
-        "Where you live?",
-        "Where do you live?",
-        "Where lives you?",
-        "Where are live you?"
-      ],
-      "correctOption": 1,
-      "skill": "grammar"
-    },
-    {
-      "id": "q7",
-      "prompt": "What does 'teacher' mean?",
-      "options": [
-        "Estudiante",
-        "Maestro",
-        "Hermano",
-        "Vecino"
-      ],
-      "correctOption": 1,
-      "skill": "vocabulary"
-    },
-    {
-      "id": "q8",
-      "prompt": "Choose the best answer: 'I have two ___.'",
-      "options": [
-        "brother",
-        "brothers",
-        "brotheres",
-        "brothes"
-      ],
-      "correctOption": 1,
-      "skill": "grammar"
-    },
-    {
-      "id": "q9",
-      "prompt": "Read the sentence: 'The boy is eating lunch.' What is the boy doing?",
-      "options": [
-        "Sleeping",
-        "Eating",
-        "Running",
-        "Reading"
-      ],
-      "correctOption": 1,
-      "skill": "reading"
-    },
-    {
-      "id": "q10",
-      "prompt": "Choose the correct word: 'I can ___ English a little.'",
-      "options": [
-        "speak",
-        "speaks",
-        "speaking",
-        "spoke"
+        "waiting room",
+        "traffic light",
+        "department store",
+        "classmate"
       ],
       "correctOption": 0,
-      "skill": "grammar"
+      "explanation": "A waiting room is the place where patients wait before an appointment."
     },
     {
-      "id": "q11",
-      "prompt": "What does 'yesterday' mean?",
+      "id": "p7",
+      "skill": "Grammar",
+      "difficulty": "Building",
+      "prompt": "Choose the best sentence about yesterday.",
       "options": [
-        "Hoy",
-        "Ayer",
-        "Mañana",
-        "Después"
+        "I go to the store after work.",
+        "I went to the store after work.",
+        "I gone to the store after work.",
+        "I going to the store after work."
       ],
       "correctOption": 1,
-      "skill": "vocabulary"
+      "explanation": "Went is the correct past form of go."
     },
     {
-      "id": "q12",
-      "prompt": "Choose the best answer: 'There ___ a pencil on the desk.'",
+      "id": "p8",
+      "skill": "Sentence building",
+      "difficulty": "Building",
+      "prompt": "Choose the best question for a phone call.",
       "options": [
-        "are",
-        "am",
-        "is",
-        "be"
-      ],
-      "correctOption": 2,
-      "skill": "grammar"
-    },
-    {
-      "id": "q13",
-      "prompt": "Which sentence is correct?",
-      "options": [
-        "He don't like math.",
-        "He doesn't like math.",
-        "He not like math.",
-        "He isn't like math."
-      ],
-      "correctOption": 1,
-      "skill": "grammar"
-    },
-    {
-      "id": "q14",
-      "prompt": "What does 'library' mean?",
-      "options": [
-        "Biblioteca",
-        "Cafetería",
-        "Cancha",
-        "Oficina"
+        "Did you receive my message?",
+        "You received my message?",
+        "Receive my message you?",
+        "Did received my message?"
       ],
       "correctOption": 0,
-      "skill": "vocabulary"
+      "explanation": "Did + subject + base verb is the correct past question form."
     },
     {
-      "id": "q15",
-      "prompt": "Read the sentence: 'Ana studied because she had a test.' Why did Ana study?",
+      "id": "p9",
+      "skill": "Reading comprehension",
+      "difficulty": "Building",
+      "prompt": "Read: 'Luis missed the first train, but he still arrived on time because the next train was express.' Why did Luis still arrive on time?",
       "options": [
-        "She was tired.",
-        "She had a test.",
-        "She was late.",
-        "She was hungry."
+        "He drove to work.",
+        "The next train was express.",
+        "The meeting was canceled.",
+        "He left work early."
       ],
       "correctOption": 1,
-      "skill": "reading"
+      "explanation": "The sentence says the next train was express, so it helped him arrive on time."
     },
     {
-      "id": "q16",
-      "prompt": "Choose the correct answer: 'My parents ___ at work now.'",
+      "id": "p10",
+      "skill": "Sentence correction",
+      "difficulty": "Building",
+      "prompt": "Choose the correction: 'She didn't finished the report.'",
       "options": [
-        "is",
-        "am",
-        "are",
-        "be"
-      ],
-      "correctOption": 2,
-      "skill": "grammar"
-    },
-    {
-      "id": "q17",
-      "prompt": "What is the best response to 'How are you?'",
-      "options": [
-        "Blue.",
-        "Tomorrow.",
-        "I am fine, thank you.",
-        "At school."
-      ],
-      "correctOption": 2,
-      "skill": "conversation"
-    },
-    {
-      "id": "q18",
-      "prompt": "Choose the correct sentence.",
-      "options": [
-        "She can sings well.",
-        "She can sing well.",
-        "She cans sing well.",
-        "She singing well can."
-      ],
-      "correctOption": 1,
-      "skill": "grammar"
-    },
-    {
-      "id": "q19",
-      "prompt": "What does 'between' mean?",
-      "options": [
-        "Encima de",
-        "Debajo de",
-        "Entre",
-        "Detrás de"
-      ],
-      "correctOption": 2,
-      "skill": "vocabulary"
-    },
-    {
-      "id": "q20",
-      "prompt": "Choose the correct answer: 'If it rains, we will stay ___ home.'",
-      "options": [
-        "at",
-        "on",
-        "for",
-        "to"
+        "She didn't finish the report.",
+        "She didn't finishing the report.",
+        "She didn't finishes the report.",
+        "She not finish the report."
       ],
       "correctOption": 0,
-      "skill": "grammar"
+      "explanation": "After didn't, use the base verb finish."
     },
     {
-      "id": "q21",
-      "prompt": "Read the sentence: 'The science class starts at 9:15.' When does science start?",
+      "id": "p11",
+      "skill": "Vocabulary",
+      "difficulty": "Strong",
+      "prompt": "Which word is closest in meaning to 'reliable' in a workplace context?",
       "options": [
-        "8:15",
-        "9:15",
-        "9:50",
-        "10:15"
+        "Late",
+        "Dependable",
+        "Unclear",
+        "Temporary"
       ],
       "correctOption": 1,
-      "skill": "reading"
+      "explanation": "Reliable means dependable or consistently trustworthy."
     },
     {
-      "id": "q22",
-      "prompt": "Which word best completes the sentence? 'I was tired, ___ I finished my homework.'",
+      "id": "p12",
+      "skill": "Grammar",
+      "difficulty": "Strong",
+      "prompt": "Complete the sentence: 'If the customer calls again, I ___ the supervisor immediately.'",
       "options": [
-        "but",
-        "because",
-        "or",
-        "if"
+        "told",
+        "tell",
+        "will tell",
+        "am telling yesterday"
+      ],
+      "correctOption": 2,
+      "explanation": "In a first conditional, use will + base verb in the result clause."
+    },
+    {
+      "id": "p13",
+      "skill": "Sentence building",
+      "difficulty": "Strong",
+      "prompt": "Choose the strongest professional sentence.",
+      "options": [
+        "I would recommend checking the final numbers before we send the report.",
+        "I recommend check the final numbers before send the report.",
+        "Recommend the final numbers before we send the report.",
+        "I would recommended checking final numbers before send."
       ],
       "correctOption": 0,
-      "skill": "grammar"
+      "explanation": "This sentence is grammatically correct and sounds professional."
     },
     {
-      "id": "q23",
-      "prompt": "What does 'careful' mean?",
+      "id": "p14",
+      "skill": "Reading comprehension",
+      "difficulty": "Strong",
+      "prompt": "Read: 'Although the workshop was useful, several participants said the final section moved too quickly.' What concern did participants mention?",
       "options": [
-        "Ruidoso",
-        "Lento",
-        "Cuidadoso",
-        "Cansado"
-      ],
-      "correctOption": 2,
-      "skill": "vocabulary"
-    },
-    {
-      "id": "q24",
-      "prompt": "Choose the sentence with the best grammar.",
-      "options": [
-        "Yesterday I go to the store.",
-        "Yesterday I went to the store.",
-        "Yesterday I goed to the store.",
-        "Yesterday I going to the store."
+        "The workshop started late.",
+        "The final section moved too quickly.",
+        "The trainer canceled the workshop.",
+        "The topic was too basic."
       ],
       "correctOption": 1,
-      "skill": "grammar"
+      "explanation": "The sentence directly states that the final section moved too quickly."
     },
     {
-      "id": "q25",
-      "prompt": "Read the sentence: 'Luis wants to improve his English so he can study nursing.' Why does Luis want better English?",
+      "id": "p15",
+      "skill": "Sentence correction",
+      "difficulty": "Strong",
+      "prompt": "Choose the best correction: 'If he will arrive early, we start the interview at once.'",
       "options": [
-        "To buy a car",
-        "To travel tomorrow",
-        "To study nursing",
-        "To play soccer"
+        "If he arrives early, we will start the interview at once.",
+        "If he will arrive early, we will start the interview at once.",
+        "If he arrive early, we start the interview at once.",
+        "If arrives he early, we will start the interview at once."
       ],
-      "correctOption": 2,
-      "skill": "reading"
+      "correctOption": 0,
+      "explanation": "Use present in the if clause and will in the result clause."
     }
   ],
   "curriculum": {
     "levels": [
       {
-        "id": "level-1",
+        "id": "beginner",
         "order": 1,
-        "title": "Level 1",
-        "subtitle": "Foundations",
-        "focus": "start understanding everyday English, classroom words, and short sentence patterns",
-        "masteryTarget": "understand key directions, answer simple questions, and build short complete sentences",
-        "theme": "everyday English and confidence",
-        "prerequisiteLevelId": null,
-        "nextLevelId": "level-2",
-        "skillTargets": [
-          "Listening and speaking around school life",
-          "Reading around family",
-          "Writing around daily routines",
-          "Vocabulary and grammar in context"
+        "title": "Beginner",
+        "subtitle": "Clear foundations for real life",
+        "description": "Build the grammar, vocabulary, and confidence needed for daily English in school, work, stores, clinics, and short conversations.",
+        "dashboardFocus": "Focus on short, correct sentences and useful language for everyday tasks.",
+        "practicalContexts": [
+          "school",
+          "work",
+          "store",
+          "doctor",
+          "daily conversation"
         ],
-        "lessons": [
+        "modules": [
           {
-            "id": "level-1-lesson-1",
-            "title": "Speak the Pattern: School Life",
-            "hintPolicy": "minimal",
-            "objectives": [
-              "Use English aloud before writing or testing.",
-              "Practice a useful sentence pattern for a familiar situation."
+            "id": "beginner-lesson-1",
+            "type": "lesson",
+            "title": "Pronouns, be, and clear basic sentences",
+            "duration": "5-8 minutes",
+            "focus": "Build short English sentences that sound natural in class, at work, and at home.",
+            "explanation": "English sentences usually need a subject and a verb. Start with pronouns such as I, you, he, she, we, and they, then choose the correct form of be or a simple action verb.",
+            "examples": [
+              "I am ready for class.",
+              "She works in the office on Mondays.",
+              "They are tired after work."
             ],
-            "activities": [
+            "guidedPractice": [
               {
-                "prompt": "Listen and repeat one useful sentence pattern about school life.",
-                "microHint": "Notice how the sentence starts before you change the last word."
+                "prompt": "Complete the sentence: We ___ early every day.",
+                "answer": "study",
+                "coaching": "Use the base verb after we."
               },
               {
-                "prompt": "Answer one short question about school life in your own English words.",
-                "microHint": "Use a complete short sentence, not only one word."
+                "prompt": "Choose the correct form: He ___ my manager.",
+                "answer": "is",
+                "coaching": "Use is with he, she, and it."
               }
             ],
-            "languageUse": "Discuss"
+            "userPractice": [
+              {
+                "prompt": "Write one sentence about your daily routine with I + a verb.",
+                "selfCheck": "Does your sentence have a subject, a verb, and a clear detail?"
+              },
+              {
+                "prompt": "Write one sentence describing another person with he, she, or they.",
+                "selfCheck": "Did you choose the right form of be or a simple verb?"
+              }
+            ],
+            "practicalSituations": [
+              "school introduction",
+              "work introduction",
+              "daily routine"
+            ],
+            "miniQuiz": {
+              "title": "Mini quiz",
+              "passScore": 80,
+              "questions": [
+                {
+                  "id": "b1-mq1",
+                  "prompt": "Choose the correct sentence.",
+                  "options": [
+                    "She is on time.",
+                    "She are on time.",
+                    "She am on time.",
+                    "She be on time."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "Use is with she.",
+                  "skill": "grammar"
+                },
+                {
+                  "id": "b1-mq2",
+                  "prompt": "Which sentence sounds natural?",
+                  "options": [
+                    "I work at home on Fridays.",
+                    "I working at home on Fridays.",
+                    "I works at home on Fridays.",
+                    "I am work at home on Fridays."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "After I, use the base verb in a simple present sentence.",
+                  "skill": "sentence building"
+                },
+                {
+                  "id": "b1-mq3",
+                  "prompt": "Choose the best pronoun: Maria and Luis are late. ___ are on the bus.",
+                  "options": [
+                    "He",
+                    "She",
+                    "They",
+                    "It"
+                  ],
+                  "correctIndex": 2,
+                  "feedback": "Use they for two or more people.",
+                  "skill": "pronouns"
+                },
+                {
+                  "id": "b1-mq4",
+                  "prompt": "Which answer fits? 'How are you today?'",
+                  "options": [
+                    "At school.",
+                    "I am fine, thank you.",
+                    "Two o'clock.",
+                    "Teacher."
+                  ],
+                  "correctIndex": 1,
+                  "feedback": "This answer responds directly to a basic greeting.",
+                  "skill": "conversation"
+                },
+                {
+                  "id": "b1-mq5",
+                  "prompt": "Correct the sentence: 'He are tired.'",
+                  "options": [
+                    "He tired.",
+                    "He is tired.",
+                    "He am tired.",
+                    "He be tired."
+                  ],
+                  "correctIndex": 1,
+                  "feedback": "He takes is.",
+                  "skill": "sentence correction"
+                }
+              ]
+            },
+            "sessionTest": {
+              "title": "End-of-session test",
+              "passScore": 70,
+              "questions": [
+                {
+                  "id": "b1-st1",
+                  "prompt": "Complete the sentence: I ___ a student in the evening program.",
+                  "options": [
+                    "am",
+                    "is",
+                    "are",
+                    "be"
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "Use am with I.",
+                  "skill": "grammar"
+                },
+                {
+                  "id": "b1-st2",
+                  "prompt": "Choose the best sentence for a work introduction.",
+                  "options": [
+                    "I am Carlos. I work in shipping.",
+                    "I Carlos work shipping.",
+                    "I am Carlos. Work in shipping.",
+                    "Carlos am in shipping."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This sentence has a clear subject and verb in both parts.",
+                  "skill": "work English"
+                },
+                {
+                  "id": "b1-st3",
+                  "prompt": "Which sentence is correct?",
+                  "options": [
+                    "They is early.",
+                    "They are early.",
+                    "They am early.",
+                    "They be early."
+                  ],
+                  "correctIndex": 1,
+                  "feedback": "They takes are.",
+                  "skill": "grammar"
+                },
+                {
+                  "id": "b1-st4",
+                  "prompt": "Choose the best question.",
+                  "options": [
+                    "Where you work?",
+                    "Where do you work?",
+                    "Where are work you?",
+                    "Where working you?"
+                  ],
+                  "correctIndex": 1,
+                  "feedback": "Use do to form a simple present question with you.",
+                  "skill": "questions"
+                },
+                {
+                  "id": "b1-st5",
+                  "prompt": "Pick the best sentence for school.",
+                  "options": [
+                    "We study English after dinner.",
+                    "We studies English after dinner.",
+                    "We are study English after dinner.",
+                    "We studying English after dinner."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "Use the base verb after we in simple present.",
+                  "skill": "sentence building"
+                }
+              ]
+            }
           },
           {
-            "id": "level-1-lesson-2",
-            "title": "Read and Notice: Family",
-            "hintPolicy": "minimal",
-            "objectives": [
-              "Read a short text and find the main idea.",
-              "Notice words and patterns that make meaning clearer."
+            "id": "beginner-lesson-2",
+            "type": "lesson",
+            "title": "Numbers, time, daily routines, and common phrases",
+            "duration": "6-9 minutes",
+            "focus": "Talk about schedules, everyday habits, and simple needs in real situations.",
+            "explanation": "Beginners need language for time, routines, and common requests. Use numbers, clock time, and routine verbs to talk about work, school, appointments, and home life.",
+            "examples": [
+              "My class starts at 7:30.",
+              "I eat breakfast before work.",
+              "Can you help me, please?"
             ],
-            "activities": [
+            "guidedPractice": [
               {
-                "prompt": "Read a short family passage and highlight the main idea.",
-                "microHint": "Look for the sentence that the details keep returning to."
+                "prompt": "Complete the schedule sentence: The meeting starts ___ 9:15.",
+                "answer": "at",
+                "coaching": "Use at with clock time."
               },
               {
-                "prompt": "Sort vocabulary from the passage into meaning groups before speaking about it.",
-                "microHint": "Group words by what they describe, do, or compare."
+                "prompt": "Choose a routine verb: I ___ dinner at 6:00.",
+                "answer": "eat",
+                "coaching": "Use the action that matches a meal."
               }
             ],
-            "languageUse": "Explain"
+            "userPractice": [
+              {
+                "prompt": "Write two sentences about your morning routine.",
+                "selfCheck": "Did you include a time or an order word such as first, then, or after that?"
+              },
+              {
+                "prompt": "Write a polite request for help in English.",
+                "selfCheck": "Does it sound respectful and clear?"
+              }
+            ],
+            "practicalSituations": [
+              "doctor appointment",
+              "class schedule",
+              "store request"
+            ],
+            "miniQuiz": {
+              "title": "Mini quiz",
+              "passScore": 80,
+              "questions": [
+                {
+                  "id": "b2-mq1",
+                  "prompt": "Choose the best sentence about time.",
+                  "options": [
+                    "The bus comes at 8:10.",
+                    "The bus comes on 8:10.",
+                    "The bus comes in 8:10.",
+                    "The bus comes for 8:10."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "Use at for exact clock time.",
+                  "skill": "time"
+                },
+                {
+                  "id": "b2-mq2",
+                  "prompt": "Which phrase is the most polite in a store?",
+                  "options": [
+                    "Give me water.",
+                    "I want this now.",
+                    "Can I have a bottle of water, please?",
+                    "Water there."
+                  ],
+                  "correctIndex": 2,
+                  "feedback": "This is clear, polite, and complete.",
+                  "skill": "common phrases"
+                },
+                {
+                  "id": "b2-mq3",
+                  "prompt": "Choose the correct sentence.",
+                  "options": [
+                    "I wake up at six every day.",
+                    "I wake at six every day up.",
+                    "Wake up I at six every day.",
+                    "I waking up at six every day."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This sentence uses correct word order and verb form.",
+                  "skill": "daily routines"
+                },
+                {
+                  "id": "b2-mq4",
+                  "prompt": "What time does lunch start?",
+                  "options": [
+                    "At 12:30.",
+                    "Tomorrow.",
+                    "In the office.",
+                    "Yes, I do."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "The question asks for a specific time.",
+                  "skill": "conversation"
+                },
+                {
+                  "id": "b2-mq5",
+                  "prompt": "Correct the sentence: 'My class start at 8.'",
+                  "options": [
+                    "My class starts at 8.",
+                    "My class starting at 8.",
+                    "My class is start at 8.",
+                    "My class start on 8."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "A singular subject takes starts in simple present.",
+                  "skill": "sentence correction"
+                }
+              ]
+            },
+            "sessionTest": {
+              "title": "End-of-session test",
+              "passScore": 70,
+              "questions": [
+                {
+                  "id": "b2-st1",
+                  "prompt": "Choose the sentence that fits a doctor visit.",
+                  "options": [
+                    "My appointment is at 2:00.",
+                    "My appointment is in 2:00.",
+                    "My appointment at 2:00 is.",
+                    "Appointment is my 2:00."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "Use at for exact time and keep the sentence order clear.",
+                  "skill": "doctor"
+                },
+                {
+                  "id": "b2-st2",
+                  "prompt": "Which answer fits the question: 'What do you do after work?'",
+                  "options": [
+                    "At 5:00.",
+                    "I go home and cook dinner.",
+                    "Tuesday.",
+                    "In the office."
+                  ],
+                  "correctIndex": 1,
+                  "feedback": "The answer needs an action after work.",
+                  "skill": "daily conversation"
+                },
+                {
+                  "id": "b2-st3",
+                  "prompt": "Choose the best sentence.",
+                  "options": [
+                    "She studies at night.",
+                    "She study at night.",
+                    "She studying at night.",
+                    "She do study at night."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "She takes the verb with -s in simple present.",
+                  "skill": "grammar"
+                },
+                {
+                  "id": "b2-st4",
+                  "prompt": "Choose the best request on the phone.",
+                  "options": [
+                    "You repeat?",
+                    "Repeat now.",
+                    "Could you say that again, please?",
+                    "Again say."
+                  ],
+                  "correctIndex": 2,
+                  "feedback": "This request is polite and natural.",
+                  "skill": "phone call"
+                },
+                {
+                  "id": "b2-st5",
+                  "prompt": "Which sentence is correct?",
+                  "options": [
+                    "We have break at noon.",
+                    "We have a break at noon.",
+                    "We are have a break at noon.",
+                    "We have break in noon."
+                  ],
+                  "correctIndex": 1,
+                  "feedback": "Use the article a before break here.",
+                  "skill": "sentence building"
+                }
+              ]
+            }
           },
           {
-            "id": "level-1-lesson-3",
-            "title": "Write Your Own Answer: Daily Routines",
-            "hintPolicy": "minimal",
-            "objectives": [
-              "Write an English answer that fits the current level.",
-              "Use clear meaning before perfect grammar."
+            "id": "beginner-practice-1",
+            "type": "practice",
+            "title": "Practice lab: everyday survival English",
+            "duration": "7-10 minutes",
+            "focus": "Review beginner English in realistic situations with repetition and active recall.",
+            "explanation": "Practice classes help you reuse earlier ideas. This lab brings back pronouns, time, routine verbs, and polite requests in school, store, and doctor situations.",
+            "examples": [
+              "Excuse me, where is room 204?",
+              "I need to buy a notebook and a pen.",
+              "My appointment is at 3:15 this afternoon."
             ],
-            "activities": [
+            "guidedPractice": [
               {
-                "prompt": "Write a short response explaining one idea from daily routines.",
-                "microHint": "Use one connector such as because, so, or for example."
+                "prompt": "Say the full sentence: notebook / need / I / a",
+                "answer": "I need a notebook.",
+                "coaching": "Put the subject first, then the verb, then the object."
               },
               {
-                "prompt": "Read your response aloud and revise one sentence for clarity.",
-                "microHint": "Check whether every sentence points back to the main idea."
+                "prompt": "Finish the request: 'Could you ___ me, please?'",
+                "answer": "help",
+                "coaching": "Use a base verb after could you."
               }
             ],
-            "languageUse": "Recount"
+            "userPractice": [
+              {
+                "prompt": "Write one sentence asking for help at school or work.",
+                "selfCheck": "Did you use please or another polite phrase?"
+              },
+              {
+                "prompt": "Write one sentence about a doctor, store, or class appointment with a time.",
+                "selfCheck": "Did you use at before the time?"
+              }
+            ],
+            "practicalSituations": [
+              "school office",
+              "store",
+              "doctor visit"
+            ],
+            "miniQuiz": {
+              "title": "Mini quiz",
+              "passScore": 80,
+              "questions": [
+                {
+                  "id": "bp-mq1",
+                  "prompt": "Choose the best sentence for a school office.",
+                  "options": [
+                    "I need help with my schedule.",
+                    "Need help schedule.",
+                    "I helping schedule.",
+                    "Schedule help need."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This sentence is complete and natural.",
+                  "skill": "school"
+                },
+                {
+                  "id": "bp-mq2",
+                  "prompt": "Which sentence is polite in a store?",
+                  "options": [
+                    "Where milk?",
+                    "Can you show me the milk, please?",
+                    "Show milk now.",
+                    "Milk tell me."
+                  ],
+                  "correctIndex": 1,
+                  "feedback": "This sentence is polite and clear.",
+                  "skill": "store"
+                },
+                {
+                  "id": "bp-mq3",
+                  "prompt": "Choose the correct sentence.",
+                  "options": [
+                    "My appointment is at 4:45.",
+                    "My appointment is on 4:45.",
+                    "My appointment at 4:45 is.",
+                    "My appointment 4:45 at is."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "Use at for exact time.",
+                  "skill": "doctor"
+                },
+                {
+                  "id": "bp-mq4",
+                  "prompt": "What is the best response to 'Can I help you?'",
+                  "options": [
+                    "At five.",
+                    "Yes, I need a form.",
+                    "Teacher.",
+                    "Tomorrow."
+                  ],
+                  "correctIndex": 1,
+                  "feedback": "This answer matches the offer of help.",
+                  "skill": "conversation"
+                },
+                {
+                  "id": "bp-mq5",
+                  "prompt": "Correct the sentence: 'She need help.'",
+                  "options": [
+                    "She needs help.",
+                    "She needing help.",
+                    "She need helps.",
+                    "She is need help."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "She takes the verb with -s in simple present.",
+                  "skill": "sentence correction"
+                }
+              ]
+            },
+            "sessionTest": {
+              "title": "End-of-session test",
+              "passScore": 70,
+              "questions": [
+                {
+                  "id": "bp-st1",
+                  "prompt": "Choose the best sentence for a phone call.",
+                  "options": [
+                    "This is Ana from the clinic.",
+                    "Ana from clinic this.",
+                    "I clinic Ana.",
+                    "This Ana clinic from."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This is how speakers often identify themselves on the phone.",
+                  "skill": "phone call"
+                },
+                {
+                  "id": "bp-st2",
+                  "prompt": "Which sentence asks for clarification?",
+                  "options": [
+                    "I do not understand. Could you repeat that, please?",
+                    "Repeat.",
+                    "You say again.",
+                    "Again now."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This is polite and clear.",
+                  "skill": "conversation"
+                },
+                {
+                  "id": "bp-st3",
+                  "prompt": "Choose the correct sentence.",
+                  "options": [
+                    "We start work at nine.",
+                    "We start work on nine.",
+                    "We starting work at nine.",
+                    "We are start work at nine."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "Use at with time and the base verb after we.",
+                  "skill": "work"
+                },
+                {
+                  "id": "bp-st4",
+                  "prompt": "Which sentence is correct?",
+                  "options": [
+                    "They are in room 12.",
+                    "They is in room 12.",
+                    "They am in room 12.",
+                    "They be in room 12."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "They takes are.",
+                  "skill": "grammar"
+                },
+                {
+                  "id": "bp-st5",
+                  "prompt": "Choose the best sentence for a routine.",
+                  "options": [
+                    "I usually study after dinner.",
+                    "Usually I study after dinner am.",
+                    "I study usually after dinner do.",
+                    "I after dinner usually study am."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This sentence has clear word order and a useful adverb.",
+                  "skill": "daily routines"
+                }
+              ]
+            }
           }
         ],
-        "assessments": {
-          "quiz": {
-            "id": "level-1-quiz",
-            "type": "quiz",
-            "title": "Level 1 Checkpoint Quiz",
-            "hintPolicy": "none",
-            "rules": [
-              "No hints are shown.",
-              "No answer elimination prompts are shown.",
-              "Students answer independently."
-            ],
-            "items": [
-              {
-                "prompt": "Read a short school life text and choose the best answer.",
-                "skill": "reading"
-              },
-              {
-                "prompt": "Write one accurate sentence using this level's target words.",
-                "skill": "writing"
-              },
-              {
-                "prompt": "Listen and respond in English without support.",
-                "skill": "listening/speaking"
-              }
-            ]
-          },
-          "test": {
-            "id": "level-1-test",
-            "type": "test",
-            "title": "Level 1 Independent Test",
-            "hintPolicy": "none",
-            "rules": [
-              "No hints are shown.",
-              "No answer elimination prompts are shown.",
-              "Students answer independently."
-            ],
-            "items": [
-              {
-                "prompt": "Read a longer family passage and explain the key idea in English.",
-                "skill": "reading"
-              },
-              {
-                "prompt": "Write an organized response using the language expected for Level 1.",
-                "skill": "writing"
-              },
-              {
-                "prompt": "Explain your thinking orally in English using complete ideas and content vocabulary.",
-                "skill": "speaking"
-              }
-            ]
-          }
-        }
+        "levelTest": {
+          "title": "Beginner level test",
+          "passScore": 70,
+          "questions": [
+            {
+              "id": "bt-1",
+              "prompt": "Choose the correct sentence.",
+              "options": [
+                "They are ready.",
+                "They is ready.",
+                "They am ready.",
+                "They be ready."
+              ],
+              "correctIndex": 0,
+              "feedback": "They takes are.",
+              "skill": "grammar"
+            },
+            {
+              "id": "bt-2",
+              "prompt": "Which phrase is most polite?",
+              "options": [
+                "Give me the form.",
+                "Can I have the form, please?",
+                "Form now.",
+                "I want form."
+              ],
+              "correctIndex": 1,
+              "feedback": "This request is polite and complete.",
+              "skill": "conversation"
+            },
+            {
+              "id": "bt-3",
+              "prompt": "Choose the best routine sentence.",
+              "options": [
+                "I go to work at 8:00.",
+                "I go work on 8:00.",
+                "I going to work at 8:00 every.",
+                "I go to work in 8:00."
+              ],
+              "correctIndex": 0,
+              "feedback": "Use at with exact time.",
+              "skill": "time"
+            },
+            {
+              "id": "bt-4",
+              "prompt": "Correct the sentence: 'She need a doctor.'",
+              "options": [
+                "She needs a doctor.",
+                "She needing a doctor.",
+                "She need doctors.",
+                "She is need a doctor."
+              ],
+              "correctIndex": 0,
+              "feedback": "She takes needs in simple present.",
+              "skill": "sentence correction"
+            },
+            {
+              "id": "bt-5",
+              "prompt": "What is the best answer to 'Where is your class?'",
+              "options": [
+                "Room 12.",
+                "At 6:00.",
+                "I am fine.",
+                "Teacher."
+              ],
+              "correctIndex": 0,
+              "feedback": "The question asks for location.",
+              "skill": "school"
+            },
+            {
+              "id": "bt-6",
+              "prompt": "Choose the correct sentence.",
+              "options": [
+                "He works at the store.",
+                "He work at the store.",
+                "He is work at the store.",
+                "He working at the store."
+              ],
+              "correctIndex": 0,
+              "feedback": "He takes works in simple present.",
+              "skill": "work"
+            },
+            {
+              "id": "bt-7",
+              "prompt": "Which sentence is correct?",
+              "options": [
+                "My appointment is at 10:30.",
+                "My appointment is on 10:30.",
+                "My appointment at 10:30 is.",
+                "My appointment is for 10:30 at."
+              ],
+              "correctIndex": 0,
+              "feedback": "Use at for exact time.",
+              "skill": "doctor"
+            },
+            {
+              "id": "bt-8",
+              "prompt": "Choose the best store question.",
+              "options": [
+                "Where can I find bread?",
+                "Where I can find bread?",
+                "Where find bread I can?",
+                "Where bread can?"
+              ],
+              "correctIndex": 0,
+              "feedback": "This question sounds natural and correct.",
+              "skill": "store"
+            },
+            {
+              "id": "bt-9",
+              "prompt": "Which answer fits? 'What do you do after dinner?'",
+              "options": [
+                "I study English.",
+                "At seven.",
+                "In the kitchen.",
+                "My teacher."
+              ],
+              "correctIndex": 0,
+              "feedback": "The question asks about an action.",
+              "skill": "daily routines"
+            },
+            {
+              "id": "bt-10",
+              "prompt": "Choose the best sentence.",
+              "options": [
+                "Could you repeat that, please?",
+                "Repeat that now.",
+                "You repeat that?",
+                "Repeat please that."
+              ],
+              "correctIndex": 0,
+              "feedback": "This is the most polite and useful response.",
+              "skill": "phone call"
+            }
+          ]
+        },
+        "nextLevelId": "intermediate",
+        "prerequisiteLevelId": null
       },
       {
-        "id": "level-2",
+        "id": "intermediate",
         "order": 2,
-        "title": "Level 2",
-        "subtitle": "Everyday Communication",
-        "focus": "speak more clearly about familiar topics and read short texts with less support",
-        "masteryTarget": "hold short conversations, describe ideas, and write connected sentences",
-        "theme": "communication and fluency",
-        "prerequisiteLevelId": "level-1",
-        "nextLevelId": "level-3",
-        "skillTargets": [
-          "Listening and speaking around friends",
-          "Reading around classes",
-          "Writing around plans",
-          "Vocabulary and grammar in context"
+        "title": "Intermediate",
+        "subtitle": "Stronger control for work and daily life",
+        "description": "Use past and future English, ask stronger questions, and handle practical conversations at work, in stores, while traveling, and on the phone.",
+        "dashboardFocus": "Focus on clearer explanations, cleaner corrections, and longer real-life conversations.",
+        "practicalContexts": [
+          "work",
+          "shopping",
+          "travel",
+          "phone call",
+          "daily conversation"
         ],
-        "lessons": [
+        "modules": [
           {
-            "id": "level-2-lesson-1",
-            "title": "Speak the Pattern: Friends",
-            "hintPolicy": "minimal",
-            "objectives": [
-              "Use English aloud before writing or testing.",
-              "Practice a useful sentence pattern for a familiar situation."
+            "id": "intermediate-lesson-1",
+            "type": "lesson",
+            "title": "Past tense and sentence correction",
+            "duration": "6-9 minutes",
+            "focus": "Talk about finished actions clearly and fix common tense mistakes.",
+            "explanation": "Intermediate learners need to explain what happened and correct their own writing. Use regular and common irregular past tense forms to describe work, school, and daily events.",
+            "examples": [
+              "I finished the report before lunch.",
+              "She went to the doctor after class.",
+              "We did not understand the first question."
             ],
-            "activities": [
+            "guidedPractice": [
               {
-                "prompt": "Listen and repeat one useful sentence pattern about friends.",
-                "microHint": "Notice how the sentence starts before you change the last word."
+                "prompt": "Correct the verb: Yesterday they ___ the bus late. (miss)",
+                "answer": "missed",
+                "coaching": "Use the past form for a finished event yesterday."
               },
               {
-                "prompt": "Answer one short question about friends in your own English words.",
-                "microHint": "Use a complete short sentence, not only one word."
+                "prompt": "Fix the sentence: 'He go to work early yesterday.'",
+                "answer": "He went to work early yesterday.",
+                "coaching": "Go changes to went in the past."
               }
             ],
-            "languageUse": "Discuss"
+            "userPractice": [
+              {
+                "prompt": "Write two sentences about what you did yesterday.",
+                "selfCheck": "Did you use clear past tense verbs?"
+              },
+              {
+                "prompt": "Correct one sentence you often say incorrectly in English.",
+                "selfCheck": "Can you explain why your corrected version is better?"
+              }
+            ],
+            "practicalSituations": [
+              "school report",
+              "missed bus",
+              "doctor visit"
+            ],
+            "miniQuiz": {
+              "title": "Mini quiz",
+              "passScore": 80,
+              "questions": [
+                {
+                  "id": "i1-mq1",
+                  "prompt": "Choose the correct sentence.",
+                  "options": [
+                    "We went home early.",
+                    "We go home early yesterday.",
+                    "We gone home early.",
+                    "We going home early."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "Went is the correct past form of go.",
+                  "skill": "past tense"
+                },
+                {
+                  "id": "i1-mq2",
+                  "prompt": "Correct the sentence: 'She didn't went to class.'",
+                  "options": [
+                    "She didn't go to class.",
+                    "She didn't goes to class.",
+                    "She not went to class.",
+                    "She didn't gone to class."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "After didn't, use the base verb.",
+                  "skill": "sentence correction"
+                },
+                {
+                  "id": "i1-mq3",
+                  "prompt": "Choose the best answer: 'Why were you late?'",
+                  "options": [
+                    "Because I missed the train.",
+                    "At eight o'clock.",
+                    "To the station.",
+                    "Next week."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "The answer explains the reason.",
+                  "skill": "conversation"
+                },
+                {
+                  "id": "i1-mq4",
+                  "prompt": "Which sentence is correct?",
+                  "options": [
+                    "He studied for the test last night.",
+                    "He study for the test last night.",
+                    "He was study for the test last night.",
+                    "He studies for the test last night."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "Studied is the correct past form.",
+                  "skill": "grammar"
+                },
+                {
+                  "id": "i1-mq5",
+                  "prompt": "Choose the corrected sentence.",
+                  "options": [
+                    "Yesterday I buyed groceries.",
+                    "Yesterday I bought groceries.",
+                    "Yesterday I buying groceries.",
+                    "Yesterday I buys groceries."
+                  ],
+                  "correctIndex": 1,
+                  "feedback": "Bought is the irregular past form of buy.",
+                  "skill": "sentence correction"
+                }
+              ]
+            },
+            "sessionTest": {
+              "title": "End-of-session test",
+              "passScore": 70,
+              "questions": [
+                {
+                  "id": "i1-st1",
+                  "prompt": "Choose the best sentence for a work update.",
+                  "options": [
+                    "I finished the task this morning.",
+                    "I finish the task this morning.",
+                    "I finishing the task this morning.",
+                    "I finished the task tomorrow."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "Finished matches a completed action in the morning.",
+                  "skill": "work"
+                },
+                {
+                  "id": "i1-st2",
+                  "prompt": "What is the best correction? 'They didn't saw the email.'",
+                  "options": [
+                    "They didn't see the email.",
+                    "They didn't seen the email.",
+                    "They no saw the email.",
+                    "They didn't sees the email."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "After didn't, use the base form see.",
+                  "skill": "sentence correction"
+                },
+                {
+                  "id": "i1-st3",
+                  "prompt": "Choose the correct sentence.",
+                  "options": [
+                    "We were tired because we worked late.",
+                    "We tired because we worked late.",
+                    "We were tired because we work late.",
+                    "We were tired because worked late."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "Both parts need the correct tense and subject.",
+                  "skill": "complex meaning"
+                },
+                {
+                  "id": "i1-st4",
+                  "prompt": "Which sentence best answers a teacher's question about homework?",
+                  "options": [
+                    "I completed it last night after dinner.",
+                    "Homework after dinner.",
+                    "I am complete it last night.",
+                    "Last night complete."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This answer is complete and specific.",
+                  "skill": "school"
+                },
+                {
+                  "id": "i1-st5",
+                  "prompt": "Choose the best sentence.",
+                  "options": [
+                    "My friend called me after work.",
+                    "My friend call me after work.",
+                    "My friend calling me after work.",
+                    "My friend did called me after work."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "Called is the correct past form here.",
+                  "skill": "phone call"
+                }
+              ]
+            }
           },
           {
-            "id": "level-2-lesson-2",
-            "title": "Read and Notice: Classes",
-            "hintPolicy": "minimal",
-            "objectives": [
-              "Read a short text and find the main idea.",
-              "Notice words and patterns that make meaning clearer."
+            "id": "intermediate-lesson-2",
+            "type": "lesson",
+            "title": "Future plans, questions, and practical conversations",
+            "duration": "6-9 minutes",
+            "focus": "Use future English and better questions in work, shopping, and travel situations.",
+            "explanation": "Intermediate speakers need to make plans, ask follow-up questions, and solve everyday problems. Use will, going to, and clear information questions to keep a conversation moving.",
+            "examples": [
+              "I am going to call the customer after lunch.",
+              "Will you need a receipt?",
+              "What time will the train leave?"
             ],
-            "activities": [
+            "guidedPractice": [
               {
-                "prompt": "Read a short classes passage and highlight the main idea.",
-                "microHint": "Look for the sentence that the details keep returning to."
+                "prompt": "Complete the question: 'When ___ the store close?'",
+                "answer": "does",
+                "coaching": "Use does to ask about store hours in the present."
               },
               {
-                "prompt": "Sort vocabulary from the passage into meaning groups before speaking about it.",
-                "microHint": "Group words by what they describe, do, or compare."
+                "prompt": "Choose the best future sentence: tomorrow / we / meet / client",
+                "answer": "We are going to meet the client tomorrow.",
+                "coaching": "Use a future pattern and keep time expressions at the end."
               }
             ],
-            "languageUse": "Explain"
+            "userPractice": [
+              {
+                "prompt": "Write one question you might ask while traveling.",
+                "selfCheck": "Does the question use the right helping verb?"
+              },
+              {
+                "prompt": "Write one future plan about school, work, or family.",
+                "selfCheck": "Did you use will or going to correctly?"
+              }
+            ],
+            "practicalSituations": [
+              "shopping",
+              "travel",
+              "work conversation"
+            ],
+            "miniQuiz": {
+              "title": "Mini quiz",
+              "passScore": 80,
+              "questions": [
+                {
+                  "id": "i2-mq1",
+                  "prompt": "Choose the best travel question.",
+                  "options": [
+                    "Where the bus leaves?",
+                    "Where does the bus leave?",
+                    "Where leave the bus?",
+                    "Where the bus is leave?"
+                  ],
+                  "correctIndex": 1,
+                  "feedback": "Use does + base verb for this question.",
+                  "skill": "questions"
+                },
+                {
+                  "id": "i2-mq2",
+                  "prompt": "Which sentence shows a future plan?",
+                  "options": [
+                    "I am going to study tonight.",
+                    "I studied tonight.",
+                    "I study yesterday.",
+                    "I am studied tonight."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "Going to shows a planned future action.",
+                  "skill": "future tense"
+                },
+                {
+                  "id": "i2-mq3",
+                  "prompt": "Choose the best sentence in a store.",
+                  "options": [
+                    "Will you pay with cash or card?",
+                    "You will pay cash or card?",
+                    "Pay with cash or card will you?",
+                    "Cash or card you pay will?"
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This is the clearest and most natural question.",
+                  "skill": "shopping"
+                },
+                {
+                  "id": "i2-mq4",
+                  "prompt": "Correct the sentence: 'I will to call you later.'",
+                  "options": [
+                    "I will call you later.",
+                    "I will calling you later.",
+                    "I will called you later.",
+                    "I going call you later."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "Use will + base verb.",
+                  "skill": "sentence correction"
+                },
+                {
+                  "id": "i2-mq5",
+                  "prompt": "Which answer fits? 'What are you going to do after class?'",
+                  "options": [
+                    "I am going to review my notes.",
+                    "At 7:00.",
+                    "In the library yesterday.",
+                    "Because the teacher asked."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "The question asks about a future plan.",
+                  "skill": "conversation"
+                }
+              ]
+            },
+            "sessionTest": {
+              "title": "End-of-session test",
+              "passScore": 70,
+              "questions": [
+                {
+                  "id": "i2-st1",
+                  "prompt": "Choose the best work sentence.",
+                  "options": [
+                    "I will send the email before noon.",
+                    "I will to send the email before noon.",
+                    "I sending the email before noon will.",
+                    "I send the email before noon yesterday."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "Will + base verb is correct for a future promise.",
+                  "skill": "work"
+                },
+                {
+                  "id": "i2-st2",
+                  "prompt": "What is the best travel question?",
+                  "options": [
+                    "How much does the ticket cost?",
+                    "How much the ticket cost?",
+                    "How much cost the ticket does?",
+                    "How much is cost the ticket?"
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This question uses does correctly.",
+                  "skill": "travel"
+                },
+                {
+                  "id": "i2-st3",
+                  "prompt": "Choose the best response in a shopping conversation.",
+                  "options": [
+                    "I am looking for black shoes in size 8.",
+                    "Looking shoes size 8.",
+                    "I look black shoes yesterday.",
+                    "Black shoes maybe."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This answer is complete and useful.",
+                  "skill": "shopping"
+                },
+                {
+                  "id": "i2-st4",
+                  "prompt": "Correct the sentence: 'Where you are going tomorrow?'",
+                  "options": [
+                    "Where are you going tomorrow?",
+                    "Where you going are tomorrow?",
+                    "Where going tomorrow are you?",
+                    "Where you are go tomorrow?"
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "Use are you going for this future question.",
+                  "skill": "questions"
+                },
+                {
+                  "id": "i2-st5",
+                  "prompt": "Choose the sentence with the best meaning.",
+                  "options": [
+                    "If the train is late, I will call the office.",
+                    "If the train late, I call office.",
+                    "If the train is late, I called the office tomorrow.",
+                    "If train late, will office."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This sentence is clear and grammatically correct.",
+                  "skill": "problem solving"
+                }
+              ]
+            }
           },
           {
-            "id": "level-2-lesson-3",
-            "title": "Write Your Own Answer: Plans",
-            "hintPolicy": "minimal",
-            "objectives": [
-              "Write an English answer that fits the current level.",
-              "Use clear meaning before perfect grammar."
+            "id": "intermediate-practice-1",
+            "type": "practice",
+            "title": "Practice lab: work, travel, and correction drills",
+            "duration": "7-10 minutes",
+            "focus": "Recycle past, future, questions, and corrections in realistic conversations.",
+            "explanation": "This practice lab brings older concepts back in later tasks. Review past tense, future planning, question forms, and sentence correction through common adult situations.",
+            "examples": [
+              "I missed the meeting, so I will send a follow-up note.",
+              "What time does the store open on Sundays?",
+              "She did not receive the message yesterday."
             ],
-            "activities": [
+            "guidedPractice": [
               {
-                "prompt": "Write a short response explaining one idea from plans.",
-                "microHint": "Use one connector such as because, so, or for example."
+                "prompt": "Correct the sentence: 'He don't work on Fridays.'",
+                "answer": "He doesn't work on Fridays.",
+                "coaching": "Use doesn't with he in simple present."
               },
               {
-                "prompt": "Read your response aloud and revise one sentence for clarity.",
-                "microHint": "Check whether every sentence points back to the main idea."
+                "prompt": "Build a future sentence with: next week / interview / have / I",
+                "answer": "I have an interview next week.",
+                "coaching": "Use a clear subject-verb-object order."
               }
             ],
-            "languageUse": "Recount"
+            "userPractice": [
+              {
+                "prompt": "Write one past tense sentence and one future sentence about work or study.",
+                "selfCheck": "Did you change the verb form correctly in each sentence?"
+              },
+              {
+                "prompt": "Write one useful question for travel or shopping.",
+                "selfCheck": "Would a real person understand and answer it easily?"
+              }
+            ],
+            "practicalSituations": [
+              "job interview",
+              "shopping trip",
+              "phone follow-up"
+            ],
+            "miniQuiz": {
+              "title": "Mini quiz",
+              "passScore": 80,
+              "questions": [
+                {
+                  "id": "ip-mq1",
+                  "prompt": "Choose the corrected sentence.",
+                  "options": [
+                    "She doesn't need more time.",
+                    "She don't need more time.",
+                    "She doesn't needs more time.",
+                    "She not need more time."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "Use doesn't + base verb with she.",
+                  "skill": "sentence correction"
+                },
+                {
+                  "id": "ip-mq2",
+                  "prompt": "Which question is best for a phone follow-up?",
+                  "options": [
+                    "Did you receive my message?",
+                    "You received my message?",
+                    "Receive my message you?",
+                    "Did received my message?"
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This is the most natural and correct question.",
+                  "skill": "phone call"
+                },
+                {
+                  "id": "ip-mq3",
+                  "prompt": "Choose the best sentence for a job interview.",
+                  "options": [
+                    "I worked in customer service for two years.",
+                    "I work in customer service for two years yesterday.",
+                    "I worked customer service two years am.",
+                    "Customer service worked I two years."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This gives a clear past work experience statement.",
+                  "skill": "job interview"
+                },
+                {
+                  "id": "ip-mq4",
+                  "prompt": "Which sentence shows a future action?",
+                  "options": [
+                    "I will confirm the reservation tonight.",
+                    "I confirmed the reservation tonight yesterday.",
+                    "I am confirm the reservation tonight.",
+                    "I confirming the reservation last week."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "Will confirm shows a future action.",
+                  "skill": "future tense"
+                },
+                {
+                  "id": "ip-mq5",
+                  "prompt": "Choose the best answer: 'Why did you cancel the trip?'",
+                  "options": [
+                    "Because my flight changed.",
+                    "At the airport.",
+                    "Next month.",
+                    "The ticket counter."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This answer explains the reason clearly.",
+                  "skill": "conversation"
+                }
+              ]
+            },
+            "sessionTest": {
+              "title": "End-of-session test",
+              "passScore": 70,
+              "questions": [
+                {
+                  "id": "ip-st1",
+                  "prompt": "Choose the best correction: 'When the meeting will start?'",
+                  "options": [
+                    "When will the meeting start?",
+                    "When will start the meeting?",
+                    "When the meeting start will?",
+                    "When starts the meeting will?"
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "Will comes before the subject in this question.",
+                  "skill": "questions"
+                },
+                {
+                  "id": "ip-st2",
+                  "prompt": "Which sentence is correct?",
+                  "options": [
+                    "We bought the tickets online.",
+                    "We buyed the tickets online.",
+                    "We buying the tickets online yesterday.",
+                    "We did bought the tickets online."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "Bought is the correct past form.",
+                  "skill": "past tense"
+                },
+                {
+                  "id": "ip-st3",
+                  "prompt": "Choose the best travel sentence.",
+                  "options": [
+                    "I need to change my reservation.",
+                    "I need change my reservation.",
+                    "I needing to change my reservation.",
+                    "I need to changed my reservation."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "Need to + base verb is correct here.",
+                  "skill": "travel"
+                },
+                {
+                  "id": "ip-st4",
+                  "prompt": "Choose the strongest response in a work conversation.",
+                  "options": [
+                    "I will finish it by 3:00 and send an update.",
+                    "Finish it by 3:00.",
+                    "I finished it tomorrow.",
+                    "By 3:00 finish."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This response is specific and professional.",
+                  "skill": "work conversation"
+                },
+                {
+                  "id": "ip-st5",
+                  "prompt": "Which sentence is best?",
+                  "options": [
+                    "Did you talk to the manager after lunch?",
+                    "Did you talked to the manager after lunch?",
+                    "Did talk you to the manager after lunch?",
+                    "Talked you to the manager after lunch?"
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "Use did + base verb for the question.",
+                  "skill": "grammar"
+                }
+              ]
+            }
           }
         ],
-        "assessments": {
-          "quiz": {
-            "id": "level-2-quiz",
-            "type": "quiz",
-            "title": "Level 2 Checkpoint Quiz",
-            "hintPolicy": "none",
-            "rules": [
-              "No hints are shown.",
-              "No answer elimination prompts are shown.",
-              "Students answer independently."
-            ],
-            "items": [
-              {
-                "prompt": "Read a short friends text and choose the best answer.",
-                "skill": "reading"
-              },
-              {
-                "prompt": "Write one accurate sentence using this level's target words.",
-                "skill": "writing"
-              },
-              {
-                "prompt": "Listen and respond in English without support.",
-                "skill": "listening/speaking"
-              }
-            ]
-          },
-          "test": {
-            "id": "level-2-test",
-            "type": "test",
-            "title": "Level 2 Independent Test",
-            "hintPolicy": "none",
-            "rules": [
-              "No hints are shown.",
-              "No answer elimination prompts are shown.",
-              "Students answer independently."
-            ],
-            "items": [
-              {
-                "prompt": "Read a longer classes passage and explain the key idea in English.",
-                "skill": "reading"
-              },
-              {
-                "prompt": "Write an organized response using the language expected for Level 2.",
-                "skill": "writing"
-              },
-              {
-                "prompt": "Explain your thinking orally in English using complete ideas and content vocabulary.",
-                "skill": "speaking"
-              }
-            ]
-          }
-        }
+        "levelTest": {
+          "title": "Intermediate level test",
+          "passScore": 70,
+          "questions": [
+            {
+              "id": "it-1",
+              "prompt": "Choose the correct sentence.",
+              "options": [
+                "We went to the meeting early.",
+                "We gone to the meeting early.",
+                "We go to the meeting early yesterday.",
+                "We did went to the meeting early."
+              ],
+              "correctIndex": 0,
+              "feedback": "Went is the correct past form.",
+              "skill": "past tense"
+            },
+            {
+              "id": "it-2",
+              "prompt": "Correct the sentence: 'She didn't finished the report.'",
+              "options": [
+                "She didn't finish the report.",
+                "She didn't finishing the report.",
+                "She didn't finishes the report.",
+                "She not finish the report."
+              ],
+              "correctIndex": 0,
+              "feedback": "After didn't, use the base verb.",
+              "skill": "sentence correction"
+            },
+            {
+              "id": "it-3",
+              "prompt": "Choose the strongest question.",
+              "options": [
+                "What time does the flight leave?",
+                "What time the flight leaves?",
+                "What time leaves the flight?",
+                "What time the flight is leave?"
+              ],
+              "correctIndex": 0,
+              "feedback": "This question uses does + base verb correctly.",
+              "skill": "travel"
+            },
+            {
+              "id": "it-4",
+              "prompt": "Which sentence shows a future plan?",
+              "options": [
+                "I am going to review the contract tonight.",
+                "I going reviewed the contract tonight.",
+                "I reviewed the contract tonight tomorrow.",
+                "I am review the contract tonight."
+              ],
+              "correctIndex": 0,
+              "feedback": "Going to shows a planned future action.",
+              "skill": "future tense"
+            },
+            {
+              "id": "it-5",
+              "prompt": "Choose the best store response.",
+              "options": [
+                "I am looking for a charger for my phone.",
+                "Looking charger my phone.",
+                "I look charger phone yesterday.",
+                "Phone charger looking."
+              ],
+              "correctIndex": 0,
+              "feedback": "This response is complete and natural.",
+              "skill": "shopping"
+            },
+            {
+              "id": "it-6",
+              "prompt": "Which answer is best? 'Why did you call the office?'",
+              "options": [
+                "To confirm my appointment.",
+                "At 3:00.",
+                "In the lobby.",
+                "Next week."
+              ],
+              "correctIndex": 0,
+              "feedback": "The answer explains purpose clearly.",
+              "skill": "phone call"
+            },
+            {
+              "id": "it-7",
+              "prompt": "Choose the best work sentence.",
+              "options": [
+                "I will send the update after lunch.",
+                "I will to send the update after lunch.",
+                "I sending the update after lunch will.",
+                "I sent the update after lunch tomorrow."
+              ],
+              "correctIndex": 0,
+              "feedback": "Will + base verb is correct.",
+              "skill": "work"
+            },
+            {
+              "id": "it-8",
+              "prompt": "Choose the corrected sentence.",
+              "options": [
+                "He doesn't like long meetings.",
+                "He don't like long meetings.",
+                "He doesn't likes long meetings.",
+                "He not like long meetings."
+              ],
+              "correctIndex": 0,
+              "feedback": "Use doesn't + base verb with he.",
+              "skill": "grammar"
+            },
+            {
+              "id": "it-9",
+              "prompt": "Which sentence is strongest?",
+              "options": [
+                "If the train is delayed, we will take a taxi.",
+                "If the train will delayed, we take a taxi.",
+                "If the train is delayed, we take a taxi yesterday.",
+                "If delayed train, taxi we will."
+              ],
+              "correctIndex": 0,
+              "feedback": "This conditional sentence is clear and correct.",
+              "skill": "problem solving"
+            },
+            {
+              "id": "it-10",
+              "prompt": "Choose the best professional response.",
+              "options": [
+                "I missed the first message, but I replied as soon as I saw it.",
+                "I missed message but replied see it.",
+                "Missed message replied soon I saw it.",
+                "I reply as soon as saw it yesterday missed."
+              ],
+              "correctIndex": 0,
+              "feedback": "This response is complete and professional.",
+              "skill": "work conversation"
+            }
+          ]
+        },
+        "nextLevelId": "advanced",
+        "prerequisiteLevelId": "beginner"
       },
       {
-        "id": "level-3",
+        "id": "advanced",
         "order": 3,
-        "title": "Level 3",
-        "subtitle": "Academic Growth",
-        "focus": "move from daily English into stronger reading, explanation, and classroom writing",
-        "masteryTarget": "explain steps, compare ideas, and respond to short academic texts",
-        "theme": "reading and explanation",
-        "prerequisiteLevelId": "level-2",
-        "nextLevelId": "level-4",
-        "skillTargets": [
-          "Listening and speaking around science",
-          "Reading around history",
-          "Writing around reading",
-          "Vocabulary and grammar in context"
+        "title": "Advanced",
+        "subtitle": "Professional and academic confidence",
+        "description": "Handle complex explanations, professional discussions, reading tasks, and formal communication with stronger control and more natural English.",
+        "dashboardFocus": "Focus on reasoning, professional tone, precise detail, and reading with clear follow-up explanations.",
+        "practicalContexts": [
+          "workplace English",
+          "professional conversation",
+          "job interview",
+          "reading",
+          "phone call"
         ],
-        "lessons": [
+        "modules": [
           {
-            "id": "level-3-lesson-1",
-            "title": "Speak the Pattern: Science",
-            "hintPolicy": "minimal",
-            "objectives": [
-              "Use English aloud before writing or testing.",
-              "Practice a useful sentence pattern for a familiar situation."
+            "id": "advanced-lesson-1",
+            "type": "lesson",
+            "title": "Complex sentences and conditionals",
+            "duration": "7-10 minutes",
+            "focus": "Connect ideas smoothly and explain possible results with confidence.",
+            "explanation": "Advanced learners need to link reasons, contrasts, and conditions. Use because, although, while, and if clauses to create more precise speaking and writing.",
+            "examples": [
+              "Although the office was busy, the team answered every call.",
+              "If the client asks for changes, I will revise the proposal.",
+              "Because the train was delayed, we joined the meeting online."
             ],
-            "activities": [
+            "guidedPractice": [
               {
-                "prompt": "Listen and repeat one useful sentence pattern about science.",
-                "microHint": "Notice how the sentence starts before you change the last word."
+                "prompt": "Join the ideas: The meeting ran late. We stayed until the manager finished.",
+                "answer": "We stayed until the manager finished because the meeting ran late.",
+                "coaching": "Use because to show the reason."
               },
               {
-                "prompt": "Answer one short question about science in your own English words.",
-                "microHint": "Use a complete short sentence, not only one word."
+                "prompt": "Complete the sentence: If the report is unclear, we ___ it together.",
+                "answer": "will review",
+                "coaching": "Use will + base verb in the result clause."
               }
             ],
-            "languageUse": "Discuss"
+            "userPractice": [
+              {
+                "prompt": "Write one sentence with because and one sentence with if.",
+                "selfCheck": "Does each sentence clearly connect two ideas?"
+              },
+              {
+                "prompt": "Write a short response explaining how you solve a problem at work or school.",
+                "selfCheck": "Did you use a connector to show reason or condition?"
+              }
+            ],
+            "practicalSituations": [
+              "team meeting",
+              "proposal revision",
+              "problem solving"
+            ],
+            "miniQuiz": {
+              "title": "Mini quiz",
+              "passScore": 80,
+              "questions": [
+                {
+                  "id": "a1-mq1",
+                  "prompt": "Choose the best sentence.",
+                  "options": [
+                    "If the file is missing, I will email the client.",
+                    "If the file is missing, I email the client will.",
+                    "If the file missing, I will emailed the client.",
+                    "If missing the file, will client email I."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This first conditional sentence is clear and correct.",
+                  "skill": "conditionals"
+                },
+                {
+                  "id": "a1-mq2",
+                  "prompt": "Which connector best completes the sentence? '___ the office was crowded, the interview stayed on schedule.'",
+                  "options": [
+                    "Because",
+                    "Although",
+                    "If",
+                    "So"
+                  ],
+                  "correctIndex": 1,
+                  "feedback": "Although shows contrast between the crowded office and the on-time interview.",
+                  "skill": "complex sentences"
+                },
+                {
+                  "id": "a1-mq3",
+                  "prompt": "Choose the strongest explanation.",
+                  "options": [
+                    "We rescheduled because the client requested a later time.",
+                    "We rescheduled because later time.",
+                    "Because the client requested later time we rescheduled is.",
+                    "We because requested later time rescheduled."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This sentence gives a full, professional explanation.",
+                  "skill": "workplace English"
+                },
+                {
+                  "id": "a1-mq4",
+                  "prompt": "Correct the sentence: 'If he will call, I tell you.'",
+                  "options": [
+                    "If he calls, I will tell you.",
+                    "If he will call, I will tell you.",
+                    "If he call, I tell you will.",
+                    "If calls he, I will tell."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "In this pattern, use present in the if clause and will in the result clause.",
+                  "skill": "conditionals"
+                },
+                {
+                  "id": "a1-mq5",
+                  "prompt": "Choose the best sentence for a meeting summary.",
+                  "options": [
+                    "Although we disagreed at first, we reached a decision by the end.",
+                    "Although we disagreed at first, reached decision by the end.",
+                    "We reached a decision although disagree at first.",
+                    "Although disagree, decision by end."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This sentence links contrast and outcome clearly.",
+                  "skill": "professional conversation"
+                }
+              ]
+            },
+            "sessionTest": {
+              "title": "End-of-session test",
+              "passScore": 70,
+              "questions": [
+                {
+                  "id": "a1-st1",
+                  "prompt": "Choose the best revision.",
+                  "options": [
+                    "Because the shipment arrived late, we changed the delivery plan.",
+                    "Because the shipment arrived late, we change the delivery plan yesterday.",
+                    "Shipment arrived late because we changed the delivery plan.",
+                    "Because late arrived the shipment, changed plan we."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This sentence uses a complex structure accurately.",
+                  "skill": "complex sentences"
+                },
+                {
+                  "id": "a1-st2",
+                  "prompt": "Which sentence is the strongest conditional?",
+                  "options": [
+                    "If the system fails again, the team will contact support immediately.",
+                    "If the system fails again, the team contact support immediately.",
+                    "If the system will fail again, the team contacts support immediately.",
+                    "If fails system again, support contact team."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This sentence follows the standard first conditional pattern.",
+                  "skill": "conditionals"
+                },
+                {
+                  "id": "a1-st3",
+                  "prompt": "Choose the clearest explanation.",
+                  "options": [
+                    "While the project moved forward, we kept documenting each change.",
+                    "While the project moved forward, documenting each change we kept.",
+                    "Project moved while forward we documented each change kept.",
+                    "While moving project forward, each change kept."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This sentence is the clearest and most professional.",
+                  "skill": "work"
+                },
+                {
+                  "id": "a1-st4",
+                  "prompt": "Which sentence best answers a manager's question about a delay?",
+                  "options": [
+                    "The vendor responded late, so we submitted the form this morning instead.",
+                    "Vendor late so form morning instead.",
+                    "We submitted the form morning because late.",
+                    "The vendor late responded so instead."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This explanation is complete and well organized.",
+                  "skill": "problem solving"
+                },
+                {
+                  "id": "a1-st5",
+                  "prompt": "Choose the strongest sentence.",
+                  "options": [
+                    "Although the instructions were detailed, the new employee still had questions.",
+                    "Although the instructions detailed, the new employee still had questions is.",
+                    "The new employee still had questions although detailed instructions were.",
+                    "Although were detailed instructions, employee had questions."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This sentence uses contrast accurately and naturally.",
+                  "skill": "reading and explanation"
+                }
+              ]
+            }
           },
           {
-            "id": "level-3-lesson-2",
-            "title": "Read and Notice: History",
-            "hintPolicy": "minimal",
-            "objectives": [
-              "Read a short text and find the main idea.",
-              "Notice words and patterns that make meaning clearer."
+            "id": "advanced-lesson-2",
+            "type": "lesson",
+            "title": "Opinions, explanations, and professional conversation",
+            "duration": "7-10 minutes",
+            "focus": "State opinions, support them with reasons, and speak more professionally.",
+            "explanation": "Advanced users need to explain decisions, compare options, and respond professionally in interviews, meetings, and formal conversations. Strong answers often include an opinion, a reason, and a practical example.",
+            "examples": [
+              "In my view, the second option is more efficient because it reduces delays.",
+              "I would recommend calling the client first so we can confirm the details directly.",
+              "From my experience, clear follow-up notes prevent confusion."
             ],
-            "activities": [
+            "guidedPractice": [
               {
-                "prompt": "Read a short history passage and highlight the main idea.",
-                "microHint": "Look for the sentence that the details keep returning to."
+                "prompt": "Complete the opinion: In my view, remote training works better because ___",
+                "answer": "employees can review the material more than once",
+                "coaching": "Add a clear reason after because."
               },
               {
-                "prompt": "Sort vocabulary from the passage into meaning groups before speaking about it.",
-                "microHint": "Group words by what they describe, do, or compare."
+                "prompt": "Choose a professional phrase to disagree politely.",
+                "answer": "I see your point, but I would suggest another approach.",
+                "coaching": "Acknowledge the other view before giving your own."
               }
             ],
-            "languageUse": "Explain"
+            "userPractice": [
+              {
+                "prompt": "Write a short opinion about a workplace or study habit and support it with one reason.",
+                "selfCheck": "Did you clearly separate your opinion from your reason?"
+              },
+              {
+                "prompt": "Write one polite disagreement sentence.",
+                "selfCheck": "Would the sentence sound respectful in a real meeting?"
+              }
+            ],
+            "practicalSituations": [
+              "team meeting",
+              "job interview",
+              "formal email follow-up"
+            ],
+            "miniQuiz": {
+              "title": "Mini quiz",
+              "passScore": 80,
+              "questions": [
+                {
+                  "id": "a2-mq1",
+                  "prompt": "Choose the strongest opinion sentence.",
+                  "options": [
+                    "In my view, flexible scheduling improves productivity because employees can plan focused work time.",
+                    "In my view flexible scheduling because productivity.",
+                    "Flexible scheduling productivity because in my view.",
+                    "In my view, improve productivity employees."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This sentence states an opinion and supports it clearly.",
+                  "skill": "opinions"
+                },
+                {
+                  "id": "a2-mq2",
+                  "prompt": "Which response disagrees politely?",
+                  "options": [
+                    "You are wrong.",
+                    "No, that makes no sense.",
+                    "I understand your point, but I would recommend a different timeline.",
+                    "Bad idea."
+                  ],
+                  "correctIndex": 2,
+                  "feedback": "This response stays respectful while offering another idea.",
+                  "skill": "professional conversation"
+                },
+                {
+                  "id": "a2-mq3",
+                  "prompt": "Choose the best interview answer opener.",
+                  "options": [
+                    "One reason I am interested in this role is that it matches my customer service experience.",
+                    "Interested role because service experience.",
+                    "I interested this role because matching.",
+                    "Role interest because me experience."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This opener sounds professional and organized.",
+                  "skill": "job interview"
+                },
+                {
+                  "id": "a2-mq4",
+                  "prompt": "Which sentence is strongest?",
+                  "options": [
+                    "I would recommend reviewing the contract before signing it.",
+                    "I recommend review the contract before signing it.",
+                    "I would recommended reviewing the contract.",
+                    "Recommend contract before sign."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This sentence is accurate and professional.",
+                  "skill": "workplace English"
+                },
+                {
+                  "id": "a2-mq5",
+                  "prompt": "Choose the clearest explanation.",
+                  "options": [
+                    "The schedule changed so that the support team could cover the evening shift.",
+                    "The schedule changed so the support team evening shift cover could.",
+                    "Support team could cover evening shift so changed schedule.",
+                    "Changed schedule evening shift could cover."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This sentence clearly shows purpose and outcome.",
+                  "skill": "explanations"
+                }
+              ]
+            },
+            "sessionTest": {
+              "title": "End-of-session test",
+              "passScore": 70,
+              "questions": [
+                {
+                  "id": "a2-st1",
+                  "prompt": "Choose the best professional sentence.",
+                  "options": [
+                    "From my perspective, the first plan is stronger because it reduces both cost and risk.",
+                    "From my perspective, stronger first plan because reduces cost risk.",
+                    "The first plan stronger because cost and risk.",
+                    "Perspective first plan strong reduces."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This sentence is complete, balanced, and professional.",
+                  "skill": "opinions"
+                },
+                {
+                  "id": "a2-st2",
+                  "prompt": "Which sentence is best for a job interview?",
+                  "options": [
+                    "I solved customer problems by listening carefully and offering clear next steps.",
+                    "I solve customer problems by listening carefully yesterday.",
+                    "Customer problems I listening carefully and steps.",
+                    "I solved customer problems by clear next steps offering and."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This answer describes a skill and a process clearly.",
+                  "skill": "job interview"
+                },
+                {
+                  "id": "a2-st3",
+                  "prompt": "Choose the best polite disagreement.",
+                  "options": [
+                    "I respect that idea, although I think a shorter timeline would be more realistic.",
+                    "I respect that idea, shorter timeline realistic.",
+                    "That idea not realistic, no.",
+                    "Shorter timeline because I think."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This response stays polite while giving a reasoned alternative.",
+                  "skill": "professional conversation"
+                },
+                {
+                  "id": "a2-st4",
+                  "prompt": "Which sentence explains a decision most clearly?",
+                  "options": [
+                    "We moved the training online because several team members were traveling that week.",
+                    "We moved training online because traveling week.",
+                    "Moved online training several members traveling.",
+                    "We because members traveling training online."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This sentence explains both the action and the reason.",
+                  "skill": "workplace English"
+                },
+                {
+                  "id": "a2-st5",
+                  "prompt": "Choose the strongest response.",
+                  "options": [
+                    "I would be happy to clarify the report if any part needs more detail.",
+                    "Happy clarify report if detail.",
+                    "I clarify report if any part.",
+                    "Would happy report clarify."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This sentence sounds professional and helpful.",
+                  "skill": "formal tone"
+                }
+              ]
+            }
           },
           {
-            "id": "level-3-lesson-3",
-            "title": "Write Your Own Answer: Reading",
-            "hintPolicy": "minimal",
-            "objectives": [
-              "Write an English answer that fits the current level.",
-              "Use clear meaning before perfect grammar."
+            "id": "advanced-practice-1",
+            "type": "practice",
+            "title": "Practice lab: professional English and reading",
+            "duration": "8-10 minutes",
+            "focus": "Apply advanced English in reading, interviews, phone calls, and real workplace situations.",
+            "explanation": "Advanced practice should feel practical. This lab mixes reading comprehension, professional conversation, job interview language, and real-life decision making.",
+            "examples": [
+              "After reviewing the report, I noticed two data points that need clarification.",
+              "If the customer is still concerned, I can schedule a follow-up call this afternoon.",
+              "I believe the best option is to revise the timeline and explain the reason clearly."
             ],
-            "activities": [
+            "guidedPractice": [
               {
-                "prompt": "Write a short response explaining one idea from reading.",
-                "microHint": "Use one connector such as because, so, or for example."
+                "prompt": "Summarize this idea in one sentence: The team changed the plan to avoid a delay.",
+                "answer": "The team revised the plan so the project could stay on schedule.",
+                "coaching": "Use a result phrase such as so or in order to."
               },
               {
-                "prompt": "Read your response aloud and revise one sentence for clarity.",
-                "microHint": "Check whether every sentence points back to the main idea."
+                "prompt": "Build a professional reply: review / issue / will / I / today",
+                "answer": "I will review the issue today.",
+                "coaching": "Keep the subject and helping verb together at the start."
               }
             ],
-            "languageUse": "Recount"
+            "userPractice": [
+              {
+                "prompt": "Write a short professional response to a delayed project, missed phone call, or job interview question.",
+                "selfCheck": "Does your answer sound calm, clear, and specific?"
+              },
+              {
+                "prompt": "Write one sentence that reviews an older concept and one that shows an advanced idea.",
+                "selfCheck": "Did you bring back an earlier grammar point accurately?"
+              }
+            ],
+            "practicalSituations": [
+              "job interview",
+              "phone follow-up",
+              "reading report"
+            ],
+            "miniQuiz": {
+              "title": "Mini quiz",
+              "passScore": 80,
+              "questions": [
+                {
+                  "id": "ap-mq1",
+                  "prompt": "Read the sentence: 'The supervisor requested a revision because the tone was too informal.' Why was a revision needed?",
+                  "options": [
+                    "The report was too short.",
+                    "The tone was too informal.",
+                    "The supervisor was late.",
+                    "The meeting was canceled."
+                  ],
+                  "correctIndex": 1,
+                  "feedback": "The sentence directly states the reason.",
+                  "skill": "reading comprehension"
+                },
+                {
+                  "id": "ap-mq2",
+                  "prompt": "Choose the strongest phone follow-up sentence.",
+                  "options": [
+                    "I am calling to confirm whether you received the updated schedule.",
+                    "I call confirm schedule receive?",
+                    "Calling updated schedule confirm.",
+                    "Schedule received I calling."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This sentence is clear, formal, and complete.",
+                  "skill": "phone call"
+                },
+                {
+                  "id": "ap-mq3",
+                  "prompt": "Choose the best interview response.",
+                  "options": [
+                    "When problems appear, I first gather the facts, then I explain the options clearly.",
+                    "Problems appear, gather facts, explain options.",
+                    "I first gather when problems options clearly.",
+                    "When problems appear, I gather facts because options."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This answer shows process, clarity, and control.",
+                  "skill": "job interview"
+                },
+                {
+                  "id": "ap-mq4",
+                  "prompt": "Which sentence is most professional?",
+                  "options": [
+                    "I appreciate the feedback, and I will revise the draft by tomorrow morning.",
+                    "Thanks feedback revise tomorrow.",
+                    "I appreciate feedback and revise draft tomorrow morning will.",
+                    "Feedback good, tomorrow revise."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This response is polite, specific, and professional.",
+                  "skill": "workplace English"
+                },
+                {
+                  "id": "ap-mq5",
+                  "prompt": "Choose the strongest explanation.",
+                  "options": [
+                    "Although the results were mixed, the team identified two clear next steps.",
+                    "Although the results mixed, clear next steps identified team.",
+                    "The team identified next steps although results.",
+                    "Mixed results clear next steps team."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This sentence presents contrast and a clear conclusion.",
+                  "skill": "reading and explanation"
+                }
+              ]
+            },
+            "sessionTest": {
+              "title": "End-of-session test",
+              "passScore": 70,
+              "questions": [
+                {
+                  "id": "ap-st1",
+                  "prompt": "Choose the best workplace sentence.",
+                  "options": [
+                    "If the client requests additional data, I can send the report before the end of the day.",
+                    "If the client request additional data, I can sent the report.",
+                    "If the client will request data, I send report before end day.",
+                    "Client requests data, can send report day."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This sentence is clear, professional, and grammatically accurate.",
+                  "skill": "work"
+                },
+                {
+                  "id": "ap-st2",
+                  "prompt": "Which sentence gives the clearest summary?",
+                  "options": [
+                    "The article argues that strong communication improves both safety and efficiency.",
+                    "The article communication safety efficiency.",
+                    "The article argues improve both safety and efficiency communication.",
+                    "Strong communication article safety and efficiency."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This sentence captures the main point precisely.",
+                  "skill": "reading comprehension"
+                },
+                {
+                  "id": "ap-st3",
+                  "prompt": "Choose the strongest phone response.",
+                  "options": [
+                    "I am sorry I missed your call. I am available after 2:00 if you would like to speak then.",
+                    "Sorry missed call speak after 2:00.",
+                    "I missed your call and available 2:00 speak then if like.",
+                    "Missed call after 2:00."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This response sounds professional and helpful.",
+                  "skill": "phone call"
+                },
+                {
+                  "id": "ap-st4",
+                  "prompt": "Which sentence is the best professional opinion?",
+                  "options": [
+                    "I believe the second option is more practical because it balances cost, timing, and staff availability.",
+                    "Second option practical because cost timing staff availability.",
+                    "I believe second option more practical balances cost timing.",
+                    "Option second because staff availability practical."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This opinion is supported with several clear reasons.",
+                  "skill": "opinions"
+                },
+                {
+                  "id": "ap-st5",
+                  "prompt": "Choose the best interview closing sentence.",
+                  "options": [
+                    "Thank you for your time. I would be glad to discuss how my experience matches the role in more detail.",
+                    "Thanks time discuss role more detail.",
+                    "My experience matches role more detail thank you.",
+                    "Thank role experience discuss."
+                  ],
+                  "correctIndex": 0,
+                  "feedback": "This closing is polished and professional.",
+                  "skill": "job interview"
+                }
+              ]
+            }
           }
         ],
-        "assessments": {
-          "quiz": {
-            "id": "level-3-quiz",
-            "type": "quiz",
-            "title": "Level 3 Checkpoint Quiz",
-            "hintPolicy": "none",
-            "rules": [
-              "No hints are shown.",
-              "No answer elimination prompts are shown.",
-              "Students answer independently."
-            ],
-            "items": [
-              {
-                "prompt": "Read a short science text and choose the best answer.",
-                "skill": "reading"
-              },
-              {
-                "prompt": "Write one accurate sentence using this level's target words.",
-                "skill": "writing"
-              },
-              {
-                "prompt": "Listen and respond in English without support.",
-                "skill": "listening/speaking"
-              }
-            ]
-          },
-          "test": {
-            "id": "level-3-test",
-            "type": "test",
-            "title": "Level 3 Independent Test",
-            "hintPolicy": "none",
-            "rules": [
-              "No hints are shown.",
-              "No answer elimination prompts are shown.",
-              "Students answer independently."
-            ],
-            "items": [
-              {
-                "prompt": "Read a longer history passage and explain the key idea in English.",
-                "skill": "reading"
-              },
-              {
-                "prompt": "Write an organized response using the language expected for Level 3.",
-                "skill": "writing"
-              },
-              {
-                "prompt": "Explain your thinking orally in English using complete ideas and content vocabulary.",
-                "skill": "speaking"
-              }
-            ]
-          }
-        }
-      },
-      {
-        "id": "level-4",
-        "order": 4,
-        "title": "Level 4",
-        "subtitle": "Confidence and Control",
-        "focus": "use English more independently in speaking, writing, and content learning",
-        "masteryTarget": "support answers with details, speak in longer phrases, and organize writing",
-        "theme": "independent performance",
-        "prerequisiteLevelId": "level-3",
-        "nextLevelId": "level-5",
-        "skillTargets": [
-          "Listening and speaking around projects",
-          "Reading around discussion",
-          "Writing around evidence",
-          "Vocabulary and grammar in context"
-        ],
-        "lessons": [
-          {
-            "id": "level-4-lesson-1",
-            "title": "Speak the Pattern: Projects",
-            "hintPolicy": "minimal",
-            "objectives": [
-              "Use English aloud before writing or testing.",
-              "Practice a useful sentence pattern for a familiar situation."
-            ],
-            "activities": [
-              {
-                "prompt": "Listen and repeat one useful sentence pattern about projects.",
-                "microHint": "Notice how the sentence starts before you change the last word."
-              },
-              {
-                "prompt": "Answer one short question about projects in your own English words.",
-                "microHint": "Use a complete short sentence, not only one word."
-              }
-            ],
-            "languageUse": "Discuss"
-          },
-          {
-            "id": "level-4-lesson-2",
-            "title": "Read and Notice: Discussion",
-            "hintPolicy": "minimal",
-            "objectives": [
-              "Read a short text and find the main idea.",
-              "Notice words and patterns that make meaning clearer."
-            ],
-            "activities": [
-              {
-                "prompt": "Read a short discussion passage and highlight the main idea.",
-                "microHint": "Look for the sentence that the details keep returning to."
-              },
-              {
-                "prompt": "Sort vocabulary from the passage into meaning groups before speaking about it.",
-                "microHint": "Group words by what they describe, do, or compare."
-              }
-            ],
-            "languageUse": "Explain"
-          },
-          {
-            "id": "level-4-lesson-3",
-            "title": "Write Your Own Answer: Evidence",
-            "hintPolicy": "minimal",
-            "objectives": [
-              "Write an English answer that fits the current level.",
-              "Use clear meaning before perfect grammar."
-            ],
-            "activities": [
-              {
-                "prompt": "Write a short response explaining one idea from evidence.",
-                "microHint": "Use one connector such as because, so, or for example."
-              },
-              {
-                "prompt": "Read your response aloud and revise one sentence for clarity.",
-                "microHint": "Check whether every sentence points back to the main idea."
-              }
-            ],
-            "languageUse": "Recount"
-          }
-        ],
-        "assessments": {
-          "quiz": {
-            "id": "level-4-quiz",
-            "type": "quiz",
-            "title": "Level 4 Checkpoint Quiz",
-            "hintPolicy": "none",
-            "rules": [
-              "No hints are shown.",
-              "No answer elimination prompts are shown.",
-              "Students answer independently."
-            ],
-            "items": [
-              {
-                "prompt": "Read a short projects text and choose the best answer.",
-                "skill": "reading"
-              },
-              {
-                "prompt": "Write one accurate sentence using this level's target words.",
-                "skill": "writing"
-              },
-              {
-                "prompt": "Listen and respond in English without support.",
-                "skill": "listening/speaking"
-              }
-            ]
-          },
-          "test": {
-            "id": "level-4-test",
-            "type": "test",
-            "title": "Level 4 Independent Test",
-            "hintPolicy": "none",
-            "rules": [
-              "No hints are shown.",
-              "No answer elimination prompts are shown.",
-              "Students answer independently."
-            ],
-            "items": [
-              {
-                "prompt": "Read a longer discussion passage and explain the key idea in English.",
-                "skill": "reading"
-              },
-              {
-                "prompt": "Write an organized response using the language expected for Level 4.",
-                "skill": "writing"
-              },
-              {
-                "prompt": "Explain your thinking orally in English using complete ideas and content vocabulary.",
-                "skill": "speaking"
-              }
-            ]
-          }
-        }
-      },
-      {
-        "id": "level-5",
-        "order": 5,
-        "title": "Level 5",
-        "subtitle": "Independent English",
-        "focus": "prepare for lighter support through stronger academic language and self-expression",
-        "masteryTarget": "read, speak, and write with clear control across more complex tasks",
-        "theme": "advanced communication",
-        "prerequisiteLevelId": "level-4",
+        "levelTest": {
+          "title": "Advanced level test",
+          "passScore": 70,
+          "questions": [
+            {
+              "id": "at-1",
+              "prompt": "Choose the strongest sentence.",
+              "options": [
+                "Although the project was delayed, the team still met the client deadline.",
+                "Although the project delayed, team met client deadline.",
+                "The project was delayed although met the client deadline.",
+                "Although delayed project, deadline client met."
+              ],
+              "correctIndex": 0,
+              "feedback": "This sentence uses contrast clearly and accurately.",
+              "skill": "complex sentences"
+            },
+            {
+              "id": "at-2",
+              "prompt": "Which conditional sentence is correct?",
+              "options": [
+                "If the client requests changes, I will revise the draft tonight.",
+                "If the client will request changes, I revise the draft tonight.",
+                "If the client requests changes, I revised the draft tonight.",
+                "If requests client changes, revise draft."
+              ],
+              "correctIndex": 0,
+              "feedback": "This is the clearest first conditional sentence.",
+              "skill": "conditionals"
+            },
+            {
+              "id": "at-3",
+              "prompt": "Choose the best professional opinion.",
+              "options": [
+                "In my view, the shorter timeline is risky because it leaves no room for testing.",
+                "In my view shorter timeline risky because testing.",
+                "Shorter timeline risky no room testing in my view.",
+                "View risky timeline testing."
+              ],
+              "correctIndex": 0,
+              "feedback": "This opinion is complete and well supported.",
+              "skill": "opinions"
+            },
+            {
+              "id": "at-4",
+              "prompt": "Read the sentence: 'The report recommends weekly check-ins so the team can address issues early.' Why are weekly check-ins recommended?",
+              "options": [
+                "To reduce early issues by addressing them sooner.",
+                "To shorten the report.",
+                "To cancel the team meeting.",
+                "To hire more staff."
+              ],
+              "correctIndex": 0,
+              "feedback": "The sentence explains the purpose of weekly check-ins.",
+              "skill": "reading comprehension"
+            },
+            {
+              "id": "at-5",
+              "prompt": "Choose the best interview answer.",
+              "options": [
+                "When priorities change, I clarify the goal, reorganize the work, and communicate the new timeline early.",
+                "When priorities change, reorganize work timeline early.",
+                "I clarify goals because priorities change communication early.",
+                "Priorities change, timeline reorganize."
+              ],
+              "correctIndex": 0,
+              "feedback": "This answer shows process and professional control.",
+              "skill": "job interview"
+            },
+            {
+              "id": "at-6",
+              "prompt": "Choose the strongest phone response.",
+              "options": [
+                "I appreciate your patience. I have reviewed the account, and I can explain the next steps now.",
+                "I reviewed account and explain steps now patience.",
+                "Patience reviewed account next steps.",
+                "I can explain now account patience."
+              ],
+              "correctIndex": 0,
+              "feedback": "This response sounds professional and reassuring.",
+              "skill": "phone call"
+            },
+            {
+              "id": "at-7",
+              "prompt": "Which sentence is best?",
+              "options": [
+                "Because the numbers were inconsistent, we paused the presentation and verified the data.",
+                "Because the numbers inconsistent, paused presentation verified data.",
+                "We paused presentation because inconsistent numbers were and verified the data.",
+                "Numbers inconsistent paused verified presentation."
+              ],
+              "correctIndex": 0,
+              "feedback": "This sentence is the clearest and most accurate.",
+              "skill": "workplace English"
+            },
+            {
+              "id": "at-8",
+              "prompt": "Choose the best polite disagreement.",
+              "options": [
+                "I understand the concern, but I think the current plan still needs one more review step.",
+                "I understand concern, current plan review step.",
+                "Current plan still review step needed concern.",
+                "Concern yes but one more step."
+              ],
+              "correctIndex": 0,
+              "feedback": "This sentence stays respectful while making a clear point.",
+              "skill": "professional conversation"
+            },
+            {
+              "id": "at-9",
+              "prompt": "Which sentence gives the clearest summary of a reading passage?",
+              "options": [
+                "The article argues that training is most effective when practice is repeated over time.",
+                "The article training effective repeated time.",
+                "Practice repeated over time the article argues effective.",
+                "Article effective training time repeated."
+              ],
+              "correctIndex": 0,
+              "feedback": "This sentence presents the main idea clearly.",
+              "skill": "reading comprehension"
+            },
+            {
+              "id": "at-10",
+              "prompt": "Choose the strongest closing sentence.",
+              "options": [
+                "Thank you for the opportunity. I would welcome the chance to contribute to the team and continue learning in the role.",
+                "Thank opportunity contribute team role learning.",
+                "I welcome role chance team continue learning thank you.",
+                "Opportunity team chance learning role."
+              ],
+              "correctIndex": 0,
+              "feedback": "This closing sounds professional and polished.",
+              "skill": "formal tone"
+            }
+          ]
+        },
         "nextLevelId": null,
-        "skillTargets": [
-          "Listening and speaking around analysis",
-          "Reading around argument",
-          "Writing around future goals",
-          "Vocabulary and grammar in context"
-        ],
-        "lessons": [
-          {
-            "id": "level-5-lesson-1",
-            "title": "Speak the Pattern: Analysis",
-            "hintPolicy": "minimal",
-            "objectives": [
-              "Use English aloud before writing or testing.",
-              "Practice a useful sentence pattern for a familiar situation."
-            ],
-            "activities": [
-              {
-                "prompt": "Listen and repeat one useful sentence pattern about analysis.",
-                "microHint": "Notice how the sentence starts before you change the last word."
-              },
-              {
-                "prompt": "Answer one short question about analysis in your own English words.",
-                "microHint": "Use a complete short sentence, not only one word."
-              }
-            ],
-            "languageUse": "Discuss"
-          },
-          {
-            "id": "level-5-lesson-2",
-            "title": "Read and Notice: Argument",
-            "hintPolicy": "minimal",
-            "objectives": [
-              "Read a short text and find the main idea.",
-              "Notice words and patterns that make meaning clearer."
-            ],
-            "activities": [
-              {
-                "prompt": "Read a short argument passage and highlight the main idea.",
-                "microHint": "Look for the sentence that the details keep returning to."
-              },
-              {
-                "prompt": "Sort vocabulary from the passage into meaning groups before speaking about it.",
-                "microHint": "Group words by what they describe, do, or compare."
-              }
-            ],
-            "languageUse": "Explain"
-          },
-          {
-            "id": "level-5-lesson-3",
-            "title": "Write Your Own Answer: Future Goals",
-            "hintPolicy": "minimal",
-            "objectives": [
-              "Write an English answer that fits the current level.",
-              "Use clear meaning before perfect grammar."
-            ],
-            "activities": [
-              {
-                "prompt": "Write a short response explaining one idea from future goals.",
-                "microHint": "Use one connector such as because, so, or for example."
-              },
-              {
-                "prompt": "Read your response aloud and revise one sentence for clarity.",
-                "microHint": "Check whether every sentence points back to the main idea."
-              }
-            ],
-            "languageUse": "Recount"
-          }
-        ],
-        "assessments": {
-          "quiz": {
-            "id": "level-5-quiz",
-            "type": "quiz",
-            "title": "Level 5 Checkpoint Quiz",
-            "hintPolicy": "none",
-            "rules": [
-              "No hints are shown.",
-              "No answer elimination prompts are shown.",
-              "Students answer independently."
-            ],
-            "items": [
-              {
-                "prompt": "Read a short analysis text and choose the best answer.",
-                "skill": "reading"
-              },
-              {
-                "prompt": "Write one accurate sentence using this level's target words.",
-                "skill": "writing"
-              },
-              {
-                "prompt": "Listen and respond in English without support.",
-                "skill": "listening/speaking"
-              }
-            ]
-          },
-          "test": {
-            "id": "level-5-test",
-            "type": "test",
-            "title": "Level 5 Independent Test",
-            "hintPolicy": "none",
-            "rules": [
-              "No hints are shown.",
-              "No answer elimination prompts are shown.",
-              "Students answer independently."
-            ],
-            "items": [
-              {
-                "prompt": "Read a longer argument passage and explain the key idea in English.",
-                "skill": "reading"
-              },
-              {
-                "prompt": "Write an organized response using the language expected for Level 5.",
-                "skill": "writing"
-              },
-              {
-                "prompt": "Explain your thinking orally in English using complete ideas and content vocabulary.",
-                "skill": "speaking"
-              }
-            ]
-          }
-        }
+        "prerequisiteLevelId": "intermediate"
       }
     ]
   },
   "demoStudent": {
     "profile": {
-      "studentName": "Marisol",
-      "ageGroup": "14-16",
-      "country": "Mexico",
-      "learningGoal": "school-success",
+      "studentName": "Alex",
+      "age": 29,
+      "selfReportedLevel": "not-sure",
+      "learningGoal": "Improve English for work and daily conversations",
       "answers": [
         0,
-        0,
-        1,
-        1,
-        2,
-        1,
-        1,
         1,
         1,
         0,
-        1,
         2,
         1,
-        0,
-        1,
         2,
-        2,
-        1,
         2,
         0,
-        1,
         0,
-        2,
+        3,
         1,
-        2
+        2,
+        0,
+        1
       ]
     },
     "placement": {
       "profile": {
-        "studentName": "Marisol",
-        "ageGroup": "14-16",
-        "country": "Mexico",
-        "learningGoal": "school-success",
+        "studentName": "Alex",
+        "age": 29,
+        "selfReportedLevel": "not-sure",
+        "learningGoal": "Improve English for work and daily conversations",
         "answers": [
           0,
-          0,
-          1,
-          1,
-          2,
-          1,
-          1,
           1,
           1,
           0,
-          1,
           2,
           1,
-          0,
-          1,
           2,
-          2,
-          1,
           2,
           0,
-          1,
           0,
-          2,
+          3,
           1,
-          2
+          2,
+          0,
+          1
         ]
       },
-      "placementBandId": "strong-start",
-      "stageLabel": "Strong Start",
-      "correctCount": 25,
-      "totalQuestions": 25,
-      "startingLevelId": "level-1",
+      "placementBandId": "beginner",
+      "assignedLevelId": "beginner",
+      "assignedLevelLabel": "Beginner",
+      "stageLabel": "Beginner",
+      "score": 3,
+      "correctCount": 3,
+      "totalQuestions": 15,
+      "percentage": 20,
       "autoCreditedLevelIds": [],
+      "recommendation": "Start with short lessons, practical phrases, and daily repetition.",
       "notes": [
-        "Placement profile: Strong Start.",
-        "You begin in Level 1 and unlock the next levels one by one.",
-        "You are starting with good English control, but the app still begins at Level 1 so each level unlocks in order.",
-        "Quizzes and tests never show hints."
+        "Assigned level: Beginner.",
+        "Start with clear foundations, everyday vocabulary, and short real-life sentences before moving into longer explanations.",
+        "Self-reported level: Not sure.",
+        "Quizzes and tests keep hints turned off so progress stays independent."
       ]
     },
     "progress": {
-      "currentLevelId": "level-1",
-      "unlockedIds": [
-        "level-1"
+      "assignedLevelId": "beginner",
+      "currentLevelId": "beginner",
+      "unlockedLevelIds": [
+        "beginner"
       ],
-      "completedIds": [],
-      "creditedIds": [],
+      "completedLevelIds": [],
+      "creditedLevelIds": [],
       "visibleLevelIds": [
-        "level-1",
-        "level-2",
-        "level-3",
-        "level-4",
-        "level-5"
-      ]
+        "beginner",
+        "intermediate",
+        "advanced"
+      ],
+      "levelStates": {
+        "beginner": {
+          "currentModuleId": "beginner-lesson-1",
+          "unlockedModuleIds": [
+            "beginner-lesson-1"
+          ],
+          "completedModuleIds": [],
+          "quizScores": {},
+          "sessionTestScores": {},
+          "levelTest": {
+            "attempts": 0,
+            "score": null,
+            "passed": false
+          }
+        },
+        "intermediate": {
+          "currentModuleId": "intermediate-lesson-1",
+          "unlockedModuleIds": [
+            "intermediate-lesson-1"
+          ],
+          "completedModuleIds": [],
+          "quizScores": {},
+          "sessionTestScores": {},
+          "levelTest": {
+            "attempts": 0,
+            "score": null,
+            "passed": false
+          }
+        },
+        "advanced": {
+          "currentModuleId": "advanced-lesson-1",
+          "unlockedModuleIds": [
+            "advanced-lesson-1"
+          ],
+          "completedModuleIds": [],
+          "quizScores": {},
+          "sessionTestScores": {},
+          "levelTest": {
+            "attempts": 0,
+            "score": null,
+            "passed": false
+          }
+        }
+      },
+      "totalQuizAttempts": 0,
+      "totalSessionTests": 0,
+      "totalLevelTests": 0,
+      "activityDates": []
     }
   }
 }

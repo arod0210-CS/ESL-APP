@@ -83,8 +83,8 @@ export const researchSummary = [
 
 export const intakeDataFields = [
   "studentName",
-  "ageGroup",
-  "country",
+  "age",
+  "selfReportedLevel",
   "learningGoal",
   "placementQuizAnswers"
 ];
@@ -94,5 +94,5 @@ export const policySummary = {
   quizHints: "Disabled.",
   testHints: "Disabled.",
   spanishSupport:
-    "Spanish is used only for onboarding context, family clarity, and strategic accessibility. Lessons and assessments stay English-first."
+    "Spanish is used only for onboarding context and strategic clarity when needed. Lessons, quizzes, and tests stay English-first."
 };
